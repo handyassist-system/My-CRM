@@ -504,6 +504,11 @@
             color: #856404;
         }
 
+        .status-badge.cancelled {
+            background-color: #eceff1;
+            color: #546e7a;
+        }
+
         .status-badge.inprogress {
             background-color: #d1ecf1;
             color: #0c5460;
@@ -1024,6 +1029,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
                     <select id="booking-status-filter" style="padding: 10px 12px; border: 1px solid #bdc3c7; border-radius: 10px;">
                         <option value="未開始">未完成</option>
                         <option value="完成">已完成</option>
+                        <option value="已取消">已取消</option>
                         <option value="">全部</option>
                     </select>
                     <button id="add-booking-btn" class="btn btn-primary" style="display:none;">+ 新增預約</button>
@@ -1502,8 +1508,14 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
                     <div class="radio-group">
                         <label><input type="radio" name="booking-status" value="未開始" required> 未完成</label>
                         <label><input type="radio" name="booking-status" value="完成"> 完成</label>
-                        <label><input type="radio" name="booking-status" value="刪除"> 🗑️ 刪除此預約</label>
+                        <label><input type="radio" name="booking-status" value="已取消"> 已取消</label>
+                        <label><input type="radio" name="booking-status" value="刪除"> 🗑️ 刪除此預約（登記錯誤才用）</label>
                     </div>
+                </div>
+                <div id="booking-cancel-box" class="form-group" style="display:none;">
+                    <label for="booking-cancel-reason">取消原因（選填）</label>
+                    <input type="text" id="booking-cancel-reason" maxlength="60" placeholder="例如：客戶臨時有事">
+                    <small style="color:#7f8c8d;">取消後保留紀錄，不產生收款，也不佔用合約時數</small>
                 </div>
                 <div id="booking-delete-warning" style="display:none;padding:10px;background:#fce4ec;border-radius:6px;color:#c0392b;font-size:13px;margin-bottom:12px;">
                     ⚠️ 刪除後將同時移除對應的收款記錄，無法復原
@@ -2115,7 +2127,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-90';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-91';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -2790,9 +2802,9 @@ document.addEventListener("visibilitychange", async function(){
             if (s0 === null) return '';
             const e0 = s0 + Math.round((parseFloat(q.hours) || 1) * 60);
             /* 只比對「目前這個服務」底下的預約。
-               （本 App 的狀態只有 未開始／完成，沒有「取消」，所以不另外排除。） */
+               已取消的預約不佔時段，不列入比對。 */
             const list = store.getBookings().filter(function (b) {
-                return b && b.id !== q.bookingId && b.bookingDate === q.date;
+                return b && b.id !== q.bookingId && b.bookingDate === q.date && b.status !== '已取消';
             });
             for (let i = 0; i < list.length; i++) {
                 const b = list[i];
@@ -4057,7 +4069,7 @@ document.addEventListener("visibilitychange", async function(){
                 .filter(b => b.id !== excludeId);
             const used = list.filter(b => b.status === '完成')
                 .reduce((sum, b) => sum + (parseFloat(b.serviceHours) || 0), 0);
-            const booked = list.filter(b => b.status !== '完成')
+            const booked = list.filter(b => b.status !== '完成' && b.status !== '已取消')
                 .reduce((sum, b) => sum + (parseFloat(b.serviceHours) || 0), 0);
             const pool = (parseFloat(contract.totalHours) || 0)
                        + (parseFloat(contract.bonusHours) || 0)
@@ -4118,7 +4130,7 @@ document.addEventListener("visibilitychange", async function(){
             // 這個月每一天有幾筆預約
             const byDay = {};
             store.getBookings().forEach(function (b) {
-                if (!b.bookingDate) return;
+                if (!b.bookingDate || b.status === '已取消') return;   // 取消的不算「有預約」
                 (byDay[b.bookingDate] = byDay[b.bookingDate] || []).push(b);
             });
 
@@ -4197,6 +4209,7 @@ document.addEventListener("visibilitychange", async function(){
                     if (!client) return '';
                     let statusBadgeClass = 'pending';
                     if (booking.status === '完成') statusBadgeClass = 'completed';
+                    if (booking.status === '已取消') statusBadgeClass = 'cancelled';
                     const expandId = `booking-expand-${booking.id}`;
                     const canDelete = booking.status !== '完成';
 
@@ -4207,6 +4220,7 @@ document.addEventListener("visibilitychange", async function(){
                                     <h4>${booking.bookingDate} ${booking.bookingTime}</h4>
                                     <p>${escHtml(client.clientName)} | ${booking.serviceHours}小時</p>
                                     <p>狀態: <span class="status-badge ${statusBadgeClass}">${booking.status}</span></p>
+                                    ${booking.status === '已取消' && booking.cancelReason ? `<p style="font-size:13px;color:#5f6b76;">原因：${escHtml(booking.cancelReason)}</p>` : ''}
                                 </div>
                                 <button class="btn btn-sm btn-secondary" style="margin-left: 10px;" onclick="toggleExpand('${expandId}', this)">展開</button>
                             </div>
@@ -4568,6 +4582,8 @@ document.addEventListener("visibilitychange", async function(){
 
             document.getElementById('booking-status-modal').dataset.bookingId = bookingId;
             document.getElementById('booking-status-modal').dataset.prevStatus = booking.status;
+            document.getElementById('booking-cancel-reason').value = booking.cancelReason || '';
+            document.getElementById('booking-cancel-box').style.display = booking.status === '已取消' ? 'block' : 'none';
 
             // 監聽狀態選擇，顯示對應警告
             document.querySelectorAll('input[name="booking-status"]').forEach(radio => {
@@ -4575,6 +4591,7 @@ document.addEventListener("visibilitychange", async function(){
                     const delWarn = document.getElementById('booking-delete-warning');
                     const revertWarn = document.getElementById('booking-revert-warning');
                     delWarn.style.display = this.value === '刪除' ? 'block' : 'none';
+                    document.getElementById('booking-cancel-box').style.display = this.value === '已取消' ? 'block' : 'none';
                     revertWarn.style.display = (booking.status === '完成' && this.value !== '完成') ? 'block' : 'none';
                 };
             });
@@ -4607,19 +4624,31 @@ document.addEventListener("visibilitychange", async function(){
                 return;
             }
 
+            // === 已取消：保留預約紀錄，不產生收款、不佔合約時數 ===
+            if (newStatus === '已取消') {
+                const reason = (document.getElementById('booking-cancel-reason').value || '').trim();
+                const hadPay = prevStatus === '完成';
+                if (hadPay) store.data.payments = store.data.payments.filter(p => p.bookingId !== bookingId);
+                store.updateBooking(bookingId, { status: '已取消', cancelReason: reason });
+                showToast(hadPay ? '✅ 預約已取消，紀錄保留，收款記錄已移除' : '✅ 預約已取消，紀錄保留');
+                closeBookingStatusModal();
+                updateAllTabs();
+                return;
+            }
+
             // === 從「完成」改回未完成 ===
             if (prevStatus === '完成' && newStatus !== '完成') {
                 // 刪除對應收款記錄
                 store.data.payments = store.data.payments.filter(p => p.bookingId !== bookingId);
-                store.updateBooking(bookingId, { status: newStatus });
+                store.updateBooking(bookingId, { status: newStatus, cancelReason: '' });
                 showToast('✅ 預約已改回未完成，收款記錄已移除');
                 closeBookingStatusModal();
                 updateAllTabs();
                 return;
             }
 
-            // === 正常更新狀態 ===
-            store.updateBooking(bookingId, { status: newStatus });
+            // === 正常更新狀態（從已取消改回來時，原因一併清掉）===
+            store.updateBooking(bookingId, { status: newStatus, cancelReason: '' });
 
             if (newStatus === '完成') {
                 const booking = store.getBooking(bookingId);
@@ -5362,7 +5391,7 @@ document.addEventListener("visibilitychange", async function(){
 
             let bookingsHtml = '<p style="color:#5f6b76;font-size:13px;">尚無預約紀錄</p>';
             if (allBookings.length > 0) {
-                const statusColor = { '完成': '#27ae60', '未開始': '#7f8c8d' };
+                const statusColor = { '完成': '#27ae60', '未開始': '#7f8c8d', '已取消': '#90a4ae' };
                 bookingsHtml = allBookings.map(b => `
                     <div style="padding:10px 0;border-bottom:1px solid #ecf0f1;">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -5372,6 +5401,7 @@ document.addEventListener("visibilitychange", async function(){
                         <p style="font-size:12px;color:#5f6b76;margin-top:2px;">${b.serviceHours} 小時
                             ${b.useEssentialOil ? '　<span style="color:#8e44ad;">有使用精油</span>' : ''}
                         </p>
+                        ${b.status === '已取消' && b.cancelReason ? `<p style="font-size:12px;color:#7f8c8d;margin-top:4px;">取消原因：${escHtml(b.cancelReason)}</p>` : ''}
                         ${b.serviceNotes ? `<p style="font-size:12px;color:#7f8c8d;margin-top:4px;">備註：${escHtml(b.serviceNotes)}</p>` : ''}
                     </div>`).join('');
             }
