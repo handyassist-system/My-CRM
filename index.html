@@ -2127,7 +2127,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-91';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-94';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -4225,14 +4225,16 @@ document.addEventListener("visibilitychange", async function(){
                                 <button class="btn btn-sm btn-secondary" style="margin-left: 10px;" onclick="toggleExpand('${expandId}', this)">展開</button>
                             </div>
                             <div id="${expandId}" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #ecf0f1;">
-                                <p>${booking.homeType ? '住家: ' + escHtml(booking.homeType) + ' | ' : ''}地址: ${escHtml(booking.address || '')}</p>
+                                <p>${booking.homeType ? '住家: ' + escHtml(booking.homeType) + ' | ' : ''}地址: ${booking.address ? mapLink(booking.address) : '<span style="color:#7f8c8d;">未填寫</span>'}</p>
+                                ${client.phone ? `<p style="display:flex;justify-content:space-between;align-items:center;gap:8px;">電話: ${escHtml(client.phone)}<a class="btn btn-sm btn-secondary" style="text-decoration:none;text-align:center;min-width:64px;" href="tel:${escHtml(String(client.phone).replace(/[^0-9+]/g, ''))}">📞 撥號</a></p>` : ''}
                                 ${booking.staffName ? `<p>服務人員: ${escHtml(booking.staffName)}</p>` : ''}
                                 ${booking.useEssentialOil ? '<p>✓ 使用精油</p>' : ''}
-                                ${booking.serviceNotes ? `<p><strong>備註:</strong> ${escHtml(booking.serviceNotes)}` : ''}
-                                <div class="list-item-actions" style="margin-top: 10px;">
-                                    <button class="btn btn-sm btn-primary" onclick="openBookingStatusModal('${booking.id}')">更新狀態</button>
-                                    <button class="btn btn-sm btn-secondary" onclick="editBooking('${booking.id}')">編輯</button>
-                                    ${canDelete ? `<button class="btn btn-sm btn-danger" onclick="deleteBooking('${booking.id}', '${escJsArg(client.clientName)}')">刪除</button>` : ''}
+                                ${booking.serviceNotes ? `<p><strong>備註:</strong> ${escHtml(booking.serviceNotes)}</p>` : ''}
+                                <div class="list-item-actions" style="margin-top: 10px;display:flex;gap:6px;">
+                                    <button class="btn btn-sm btn-secondary" style="flex:1;padding-left:4px;padding-right:4px;" onclick="editBooking('${booking.id}')">編輯</button>
+                                    <button class="btn btn-sm btn-secondary" style="flex:1;padding-left:4px;padding-right:4px;" onclick="openClientDetailModal('${client.id}')">查看</button>
+                                    <button class="btn btn-sm btn-primary" style="flex:1;padding-left:4px;padding-right:4px;" onclick="openBookingStatusModal('${booking.id}')">更新狀態</button>
+                                    ${canDelete ? `<button class="btn btn-sm btn-danger" style="flex:1;padding-left:4px;padding-right:4px;" onclick="deleteBooking('${booking.id}', '${escJsArg(client.clientName)}')">刪除</button>` : ''}
                                 </div>
                             </div>
                         </div>
@@ -5410,7 +5412,7 @@ document.addEventListener("visibilitychange", async function(){
                 <div style="padding:4px 0 12px;">
                     <p style="font-size:16px;font-weight:bold;color:#2c3e50;">${escHtml(client.clientName)}</p>
                     <p style="font-size:13px;color:#5f6b76;margin-top:2px;">📞 ${escHtml(client.phone)}</p>
-                    ${client.address ? `<p style="font-size:13px;color:#5f6b76;">📍 ${escHtml(client.address)}</p>` : ''}
+                    ${client.address ? `<p style="font-size:13px;color:#5f6b76;">📍 ${mapLink(client.address)}</p>` : ''}
                     ${client.applianceName ? `<p style="font-size:13px;color:#5f6b76;">電器：${escHtml(client.applianceName)}${client.warrantyStatus ? '（' + escHtml(client.warrantyStatus) + '）' : ''}</p>` : ''}
                     ${client.notes ? `<p style="font-size:13px;color:#5f6b76;">備註：${escHtml(client.notes)}</p>` : ''}
                 </div>
@@ -5618,6 +5620,12 @@ document.addEventListener("visibilitychange", async function(){
         }
         // ---- 1009-30 新增的小工具 ----
         // 把使用者輸入的文字轉成可安全放進畫面的文字（姓名含 < & " 等符號時不會弄壞畫面）
+        /* 地址 → 開地圖（手機會跳到地圖 app）。用文字地址搜尋，不改你填的地址。 */
+        function mapLink(addr) {
+            const a = (addr || '').trim();
+            if (!a) return '';
+            return '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a) + '" target="_blank" rel="noopener" style="color:#2f6f9f;text-decoration:underline;">' + escHtml(a) + ' 🗺️</a>';
+        }
         function escHtml(s) {
             return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
