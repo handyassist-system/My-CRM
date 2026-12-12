@@ -2127,7 +2127,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-94';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-95';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -4225,7 +4225,8 @@ document.addEventListener("visibilitychange", async function(){
                                 <button class="btn btn-sm btn-secondary" style="margin-left: 10px;" onclick="toggleExpand('${expandId}', this)">展開</button>
                             </div>
                             <div id="${expandId}" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #ecf0f1;">
-                                <p>${booking.homeType ? '住家: ' + escHtml(booking.homeType) + ' | ' : ''}地址: ${booking.address ? mapLink(booking.address) : '<span style="color:#7f8c8d;">未填寫</span>'}</p>
+                                ${booking.homeType ? '<p>住家: ' + escHtml(booking.homeType) + '</p>' : ''}
+                                <p>地址: ${booking.address ? mapLink(booking.address) : '<span style="color:#7f8c8d;">未填寫</span>'}</p>
                                 ${client.phone ? `<p style="display:flex;justify-content:space-between;align-items:center;gap:8px;">電話: ${escHtml(client.phone)}<a class="btn btn-sm btn-secondary" style="text-decoration:none;text-align:center;min-width:64px;" href="tel:${escHtml(String(client.phone).replace(/[^0-9+]/g, ''))}">📞 撥號</a></p>` : ''}
                                 ${booking.staffName ? `<p>服務人員: ${escHtml(booking.staffName)}</p>` : ''}
                                 ${booking.useEssentialOil ? '<p>✓ 使用精油</p>' : ''}
@@ -5624,7 +5625,11 @@ document.addEventListener("visibilitychange", async function(){
         function mapLink(addr) {
             const a = (addr || '').trim();
             if (!a) return '';
-            return '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a) + '" target="_blank" rel="noopener" style="color:#2f6f9f;text-decoration:underline;">' + escHtml(a) + ' 🗺️</a>';
+            /* 地圖只認到「號」為止：後面的「5樓之3」「B1」會被當成別的東西，搜尋就歪掉。
+               所以搜尋用到門牌號碼，畫面上仍顯示完整地址。沒有「號」的地址（例如只到巷弄）就整串搜。 */
+            const m = a.match(/^(.*?號)/);
+            const q = m ? m[1] : a;
+            return '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener" style="color:#2f6f9f;text-decoration:underline;">' + escHtml(a) + ' 🗺️</a>';
         }
         function escHtml(s) {
             return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
