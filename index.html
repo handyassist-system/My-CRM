@@ -1093,6 +1093,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
                         <option value="yellow">🟡 注意（60-89天）</option>
                         <option value="green">🟢 正常（30-59天）</option>
                         <option value="new">⚪ 尚未預約</option>
+                        <option value="low" id="track-low-option">⏳ 剩餘不足 3 小時</option>
                     </select>
                 </div>
                 <div id="tracking-content"></div>
@@ -2128,7 +2129,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-100';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-101';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -5304,7 +5305,10 @@ document.addEventListener("visibilitychange", async function(){
 
             /* 單次計費（維修類）：追蹤的是「保養週期到了沒」。
                設備記在每一次維修上，所以同一位客戶的不同設備各自算一列。 */
+            const lowOpt = document.getElementById('track-low-option');
+            if (lowOpt) lowOpt.hidden = isSingleBilling();
             if (isSingleBilling()) {
+                if (filterVal === 'low') { document.getElementById('tracking-filter').value = ''; }
                 const rows = [];
                 clients.forEach(client => {
                     const done = (store.data.bookings || [])
@@ -5338,7 +5342,7 @@ document.addEventListener("visibilitychange", async function(){
                                     monthsDiff: months, level, note });
                     });
                 });
-                renderTrackingRows(rows, filterVal, container);
+                renderTrackingRows(rows, filterVal === 'low' ? '' : filterVal, container);
                 return;
             }
 
@@ -5368,20 +5372,29 @@ document.addEventListener("visibilitychange", async function(){
                 // 追蹤的重點是「合約買了沒在用」，所以要把剩餘時數一起帶出來
                 const liveC = contracts.filter(c => (c.contractStatus || '進行中') === '進行中');
                 const remainH = liveC.reduce((sum, c) => sum + contractHours(c).remain, 0);
+                const bookedH = liveC.reduce((sum, c) => sum + contractHours(c).booked, 0);
+                const usableH = remainH - bookedH;
                 return { client, lastBooking, lastDate, daysDiff, monthsDiff, level,
-                         stName: st?.typeName || '', remainH: liveC.length ? remainH : null };
+                         stName: st?.typeName || '', remainH: liveC.length ? remainH : null,
+                         bookedH: bookedH, usableH: liveC.length ? usableH : null };
             });
 
-            const filtered = filterVal ? clientData.filter(d => d.level === filterVal) : clientData;
+            const isLow = filterVal === 'low';
+            // 剩餘不足 3 小時：看「還能再排」（扣掉已排未做），跟合約卡變紅的規則一樣；剩 0 的不列
+            const filtered = isLow
+                ? clientData.filter(d => d.usableH !== null && d.usableH > 0 && d.usableH < 3)
+                : (filterVal ? clientData.filter(d => d.level === filterVal) : clientData);
 
-            filtered.sort((a, b) => {
+            filtered.sort(isLow ? (a, b) => a.usableH - b.usableH : (a, b) => {
                 if (a.daysDiff === null) return 1;
                 if (b.daysDiff === null) return -1;
                 return b.daysDiff - a.daysDiff;
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = '<div class="empty-state"><span class="eico">👥</span>此分類沒有客戶<span class="esub">換一個分類看看</span></div>';
+                container.innerHTML = isLow
+                    ? '<div class="empty-state"><span class="eico">👥</span>沒有剩餘不足 3 小時的客戶<span class="esub">換一個分類看看</span></div>'
+                    : '<div class="empty-state"><span class="eico">👥</span>此分類沒有客戶<span class="esub">換一個分類看看</span></div>';
                 return;
             }
 
@@ -5418,6 +5431,7 @@ document.addEventListener("visibilitychange", async function(){
                                     最後服務：${timeText}${dateText ? `<br><span style="color:#5f6b76;white-space:nowrap;">（${dateText}）</span>` : ''}
                                 </p>
                                 ${(d.remainH !== null) ? `<p style="font-size:12px;color:#7f8c8d;">${d.remainH !== null ? `<span style="color:${d.remainH > 0 ? '#c0392b' : '#7f8c8d'};font-weight:${d.remainH > 0 ? 'bold' : 'normal'};white-space:nowrap;">合約還剩 ${d.remainH}h</span>` : ''}</p>` : ''}
+                                ${(d.remainH !== null && d.bookedH > 0) ? `<p style="font-size:12.5px;color:#e67e22;">其中 ${d.bookedH}h 已排未做，還能再排 ${d.usableH}h</p>` : ''}
                             </div>
                         </div>
                     </div>

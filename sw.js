@@ -1,4 +1,4 @@
-// build 1009-100（剩餘時數外層兩行）
+// build 1009-101（追蹤：剩餘不足3小時）
 // 客戶管理 Service Worker（智在生活 Standard：與其他 App 同一套）
 // 每次改這支 sw.js 本身時，把版本號 +1，舊快取才會被清掉
 const CACHE_NAME = 'crm-cache-v2';
