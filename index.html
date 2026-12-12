@@ -1398,25 +1398,14 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
                     <small style="color:#7f8c8d;">到期時將列入「客戶追蹤」</small>
                 </div>
 
-                <div id="booking-essential-oil-group" style="display:none;" class="form-group">
-                    <div class="checkbox-group">
-                        <input type="checkbox" id="booking-essential-oil" value="true">
-                        <label for="booking-essential-oil">是否使用精油</label>
-                    </div>
-                </div>
-
                 </div>
 
                 <div class="form-sec">
-                    <div class="sec-h">📝 人員與備註</div>
+                    <div class="sec-h">👤 服務人員</div>
                 <div class="form-group" id="booking-staff-group">
                     <label for="booking-staff">服務人員（選填）</label>
                     <input type="text" id="booking-staff" maxlength="20" placeholder="留空＝自己前往">
-                </div>
-
-                <div class="form-group">
-                    <label for="booking-notes">服務內容備註</label>
-                    <textarea id="booking-notes"></textarea>
+                    <div id="booking-staff-chips" style="display:none;margin-top:8px;"></div>
                 </div>
 
                 </div>
@@ -1516,6 +1505,18 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
                     <label for="booking-cancel-reason">取消原因（選填）</label>
                     <input type="text" id="booking-cancel-reason" maxlength="60" placeholder="例如：客戶臨時有事">
                     <small style="color:#7f8c8d;">取消後保留紀錄，不產生收款，也不佔用合約時數</small>
+                </div>
+                <div id="booking-status-extra">
+                    <div id="booking-status-oil" class="form-group" style="display:none;">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="booking-status-oil-chk">
+                            <label for="booking-status-oil-chk">是否使用精油</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="booking-status-notes">服務內容備註</label>
+                        <textarea id="booking-status-notes"></textarea>
+                    </div>
                 </div>
                 <div id="booking-delete-warning" style="display:none;padding:10px;background:#fce4ec;border-radius:6px;color:#c0392b;font-size:13px;margin-bottom:12px;">
                     ⚠️ 刪除後將同時移除對應的收款記錄，無法復原
@@ -2127,7 +2128,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-95';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-98';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -2942,7 +2943,78 @@ document.addEventListener("visibilitychange", async function(){
         function renderStaffOptions(name) {
             const el = document.getElementById('booking-staff');
             if (el) el.value = name || '';
+            window._staffManage = false;
+            renderStaffChips();
         }
+
+        /* 服務人員快選名單：自己填過的名字會記起來，下次點一下就填入。
+           名單存在 store.data.staffNames（跟著備份走），最多 10 個，最近用的排前面。
+           第一次用時，從過去預約填過的名字整理出來。移除只是從名單拿掉，不動預約紀錄。 */
+        const STAFF_MAX = 10;
+        function getStaffList() {
+            if (!Array.isArray(store.data.staffNames)) {
+                const seen = [], list = (store.data.bookings || []).slice().sort(function (a, b) {
+                    return String(b.bookingDate || '').localeCompare(String(a.bookingDate || ''));
+                });
+                list.forEach(function (b) {
+                    const n = (b.staffName || '').trim();
+                    if (n && seen.indexOf(n) < 0) seen.push(n);
+                });
+                store.data.staffNames = seen.slice(0, STAFF_MAX);
+            }
+            return store.data.staffNames;
+        }
+        function rememberStaff(name) {
+            const n = (name || '').trim();
+            if (!n) return;
+            const list = getStaffList().filter(function (x) { return x !== n; });
+            list.unshift(n);
+            store.data.staffNames = list.slice(0, STAFF_MAX);
+        }
+        function renderStaffChips() {
+            const box = document.getElementById('booking-staff-chips');
+            const el = document.getElementById('booking-staff');
+            if (!box || !el) return;
+            const list = getStaffList();
+            if (!list.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+            const manage = !!window._staffManage, cur = (el.value || '').trim();
+            const chip = 'display:inline-block;padding:6px 12px;border-radius:99px;font-size:13px;margin:0 6px 6px 0;cursor:pointer;border:1px solid #dfe3e8;';
+            box.style.display = 'block';
+            box.innerHTML = list.map(function (n, i) {
+                const on = !manage && n === cur;
+                return '<span role="button" data-i="' + i + '" style="' + chip +
+                    (on ? 'background:#e3f0fa;border-color:#4A7A9B;color:#2f5f82;' : 'background:#f7f8fa;color:#2c3e50;') + '">' +
+                    escHtml(n) + (manage ? '　×' : '') + '</span>';
+            }).join('') +
+            '<span role="button" data-act="manage" style="display:inline-block;padding:6px 4px;font-size:13px;color:#5f6b76;text-decoration:underline;cursor:pointer;">' +
+            (manage ? '完成' : '整理名單') + '</span>';
+        }
+        (function () {
+            document.addEventListener('click', function (e) {
+                const box = document.getElementById('booking-staff-chips');
+                if (!box || !box.contains(e.target)) return;
+                const t = e.target.closest('[role="button"]');
+                if (!t) return;
+                if (t.dataset.act === 'manage') { window._staffManage = !window._staffManage; renderStaffChips(); return; }
+                const list = getStaffList(), n = list[parseInt(t.dataset.i, 10)];
+                if (n === undefined) return;
+                if (window._staffManage) {
+                    showConfirm('從名單移除「' + n + '」？以前的預約紀錄不受影響。', function () {
+                        store.data.staffNames = getStaffList().filter(function (x) { return x !== n; });
+                        store.save();
+                        if (!store.data.staffNames.length) window._staffManage = false;
+                        renderStaffChips();
+                    }, '移除');
+                    return;
+                }
+                const el = document.getElementById('booking-staff');
+                el.value = ((el.value || '').trim() === n) ? '' : n;     // 再點一次＝清空（自己前往）
+                renderStaffChips();
+            });
+            document.addEventListener('input', function (e) {
+                if (e.target && e.target.id === 'booking-staff') renderStaffChips();
+            });
+        })();
         function staffLabel(b) { return (b && b.staffName) ? b.staffName : '自己'; }
 
         function editServiceType(typeId) {
@@ -4227,7 +4299,6 @@ document.addEventListener("visibilitychange", async function(){
                             <div id="${expandId}" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #ecf0f1;">
                                 ${booking.homeType ? '<p>住家: ' + escHtml(booking.homeType) + '</p>' : ''}
                                 <p>地址: ${booking.address ? mapLink(booking.address) : '<span style="color:#7f8c8d;">未填寫</span>'}</p>
-                                ${client.phone ? `<p style="display:flex;justify-content:space-between;align-items:center;gap:8px;">電話: ${escHtml(client.phone)}<a class="btn btn-sm btn-secondary" style="text-decoration:none;text-align:center;min-width:64px;" href="tel:${escHtml(String(client.phone).replace(/[^0-9+]/g, ''))}">📞 撥號</a></p>` : ''}
                                 ${booking.staffName ? `<p>服務人員: ${escHtml(booking.staffName)}</p>` : ''}
                                 ${booking.useEssentialOil ? '<p>✓ 使用精油</p>' : ''}
                                 ${booking.serviceNotes ? `<p><strong>備註:</strong> ${escHtml(booking.serviceNotes)}</p>` : ''}
@@ -4329,7 +4400,6 @@ document.addEventListener("visibilitychange", async function(){
                 // 金額預設帶服務設定的預設單次金額
                 const _am = document.getElementById('booking-amount');
                 if (_am && !_am.value && SVC().defaultHourlyRate > 0) _am.value = SVC().defaultHourlyRate;
-                document.getElementById('booking-essential-oil-group').style.display = SVC().useOil ? 'block' : 'none';
                 return;
             }
 
@@ -4355,7 +4425,6 @@ document.addEventListener("visibilitychange", async function(){
                 if (mg0) mg0.style.display = 'none';
                 document.getElementById('booking-modal').dataset.forceSingle = '';
                 showBookingAmountField(true);          // 只開「本次金額」，維修專用的那兩欄不出現
-                document.getElementById('booking-essential-oil-group').style.display = SVC().useOil ? 'block' : 'none';
                 return;
             }
             // 有合約：預設扣時數，但允許這一筆改成單次
@@ -4382,8 +4451,6 @@ document.addEventListener("visibilitychange", async function(){
             document.getElementById('booking-info-remaining').textContent = remaining;
             document.getElementById('booking-info-display').style.display = 'block';
 
-            document.getElementById('booking-essential-oil-group').style.display =
-                SVC().useOil ? 'block' : 'none';
         }
 
         function closeBookingModal() {
@@ -4459,7 +4526,6 @@ document.addEventListener("visibilitychange", async function(){
                 homeType: client.homeType,
                 address: (document.getElementById('booking-address').value || '').trim() || client.address,
                 serviceHours: serviceHours,
-                serviceNotes: document.getElementById('booking-notes').value,
                 staffName: (document.getElementById('booking-staff').value || '').trim(),
                 status: '未開始'
             };
@@ -4471,10 +4537,6 @@ document.addEventListener("visibilitychange", async function(){
                     booking.serviceItem = (document.getElementById('booking-item').value || '').trim();
                     booking.remindMonths = parseInt(document.getElementById('booking-remind').value, 10) || 0;
                 }
-            }
-
-            if (SVC().useOil) {
-                booking.useEssentialOil = document.getElementById('booking-essential-oil').checked;
             }
 
             if (bookingId) {
@@ -4494,6 +4556,8 @@ document.addEventListener("visibilitychange", async function(){
             } else {
                 store.addBooking(booking);
             }
+            rememberStaff(booking.staffName);
+            store.save();
 
             closeBookingModal();
             updateAllTabs();
@@ -4550,15 +4614,7 @@ document.addEventListener("visibilitychange", async function(){
             document.getElementById('booking-date').value = booking.bookingDate;
             document.getElementById('booking-time').value = booking.bookingTime;
             document.getElementById('booking-hours').value = booking.serviceHours;
-            document.getElementById('booking-notes').value = booking.serviceNotes || '';
             renderStaffOptions(booking.staffName);
-
-            if (SVC().useOil) {
-                document.getElementById('booking-essential-oil-group').style.display = 'block';
-                document.getElementById('booking-essential-oil').checked = booking.useEssentialOil;
-            } else {
-                document.getElementById('booking-essential-oil-group').style.display = 'none';
-            }
 
             document.getElementById('booking-modal').classList.add('show');
         }
@@ -4587,6 +4643,10 @@ document.addEventListener("visibilitychange", async function(){
             document.getElementById('booking-status-modal').dataset.prevStatus = booking.status;
             document.getElementById('booking-cancel-reason').value = booking.cancelReason || '';
             document.getElementById('booking-cancel-box').style.display = booking.status === '已取消' ? 'block' : 'none';
+            document.getElementById('booking-status-notes').value = booking.serviceNotes || '';
+            document.getElementById('booking-status-oil-chk').checked = !!booking.useEssentialOil;
+            document.getElementById('booking-status-oil').style.display = SVC().useOil ? 'block' : 'none';
+            document.getElementById('booking-status-extra').style.display = (booking.status === '已取消') ? 'none' : 'block';
 
             // 監聽狀態選擇，顯示對應警告
             document.querySelectorAll('input[name="booking-status"]').forEach(radio => {
@@ -4595,6 +4655,7 @@ document.addEventListener("visibilitychange", async function(){
                     const revertWarn = document.getElementById('booking-revert-warning');
                     delWarn.style.display = this.value === '刪除' ? 'block' : 'none';
                     document.getElementById('booking-cancel-box').style.display = this.value === '已取消' ? 'block' : 'none';
+                    document.getElementById('booking-status-extra').style.display = (this.value === '已取消' || this.value === '刪除') ? 'none' : 'block';
                     revertWarn.style.display = (booking.status === '完成' && this.value !== '完成') ? 'block' : 'none';
                 };
             });
@@ -4639,11 +4700,15 @@ document.addEventListener("visibilitychange", async function(){
                 return;
             }
 
+            // 服務內容備註、精油：跟著這次更新一起存（取消、刪除不動它）
+            const extra = { serviceNotes: document.getElementById('booking-status-notes').value };
+            if (SVC().useOil) extra.useEssentialOil = document.getElementById('booking-status-oil-chk').checked;
+
             // === 從「完成」改回未完成 ===
             if (prevStatus === '完成' && newStatus !== '完成') {
                 // 刪除對應收款記錄
                 store.data.payments = store.data.payments.filter(p => p.bookingId !== bookingId);
-                store.updateBooking(bookingId, { status: newStatus, cancelReason: '' });
+                store.updateBooking(bookingId, Object.assign({ status: newStatus, cancelReason: '' }, extra));
                 showToast('✅ 預約已改回未完成，收款記錄已移除');
                 closeBookingStatusModal();
                 updateAllTabs();
@@ -4651,7 +4716,7 @@ document.addEventListener("visibilitychange", async function(){
             }
 
             // === 正常更新狀態（從已取消改回來時，原因一併清掉）===
-            store.updateBooking(bookingId, { status: newStatus, cancelReason: '' });
+            store.updateBooking(bookingId, Object.assign({ status: newStatus, cancelReason: '' }, extra));
 
             if (newStatus === '完成') {
                 const booking = store.getBooking(bookingId);
@@ -5412,7 +5477,7 @@ document.addEventListener("visibilitychange", async function(){
             document.getElementById('client-detail-content').innerHTML = `
                 <div style="padding:4px 0 12px;">
                     <p style="font-size:16px;font-weight:bold;color:#2c3e50;">${escHtml(client.clientName)}</p>
-                    <p style="font-size:13px;color:#5f6b76;margin-top:2px;">📞 ${escHtml(client.phone)}</p>
+                    ${client.phone ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;"><span style="font-size:13px;color:#5f6b76;">📞 ${escHtml(client.phone)}</span><a class="btn btn-sm btn-secondary" style="text-decoration:none;text-align:center;min-width:64px;" href="tel:${escHtml(String(client.phone).replace(/[^0-9+]/g, ''))}">撥號</a></div>` : ''}
                     ${client.address ? `<p style="font-size:13px;color:#5f6b76;">📍 ${mapLink(client.address)}</p>` : ''}
                     ${client.applianceName ? `<p style="font-size:13px;color:#5f6b76;">電器：${escHtml(client.applianceName)}${client.warrantyStatus ? '（' + escHtml(client.warrantyStatus) + '）' : ''}</p>` : ''}
                     ${client.notes ? `<p style="font-size:13px;color:#5f6b76;">備註：${escHtml(client.notes)}</p>` : ''}
