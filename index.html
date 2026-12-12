@@ -2129,7 +2129,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-101';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-102';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -3876,6 +3876,7 @@ document.addEventListener("visibilitychange", async function(){
                                     ${H.booked > 0 && !isEnded ? `<p style="font-size:12.5px;color:#e67e22;">其中 ${H.booked}h 已排未做，還能再排 ${H.usable}h</p>` : ''}
                                     <p>單價: ${contract.hourlyRate} 元/h${contract.cooperationMethod === '公司派' ? ` | 收款費率: ${paymentRate} 元/h` : ''}</p>
                                     ${contract.signDate ? `<p>簽約 ${contract.signDate}${contract.expireDate ? ` ｜ 到期 ${contract.expireDate}` : ''}</p>` : ''}
+                                    ${client.address ? `<p>地址: ${mapLink(client.address)}</p>` : ''}
                                 </div>
                                 <button class="btn btn-sm btn-secondary" style="margin-left: 10px;" onclick="toggleExpand('${expandId}', this)">展開</button>
                             </div>
