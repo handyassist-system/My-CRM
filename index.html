@@ -2128,7 +2128,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-98';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-100';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -3871,6 +3871,8 @@ document.addEventListener("visibilitychange", async function(){
                                 <div style="flex: 1;">
                                     <h4>${escHtml(client.clientName)}${alertIcon}${statusBadge}</h4>
                                     <p>時數: ${contract.totalHours}h + 贈送 ${bonusHours}h</p>
+                                    <p>剩餘: <strong style="${remainingStyle}">${remainingHours}h</strong></p>
+                                    ${H.booked > 0 && !isEnded ? `<p style="font-size:12.5px;color:#e67e22;">其中 ${H.booked}h 已排未做，還能再排 ${H.usable}h</p>` : ''}
                                     <p>單價: ${contract.hourlyRate} 元/h${contract.cooperationMethod === '公司派' ? ` | 收款費率: ${paymentRate} 元/h` : ''}</p>
                                     ${contract.signDate ? `<p>簽約 ${contract.signDate}${contract.expireDate ? ` ｜ 到期 ${contract.expireDate}` : ''}</p>` : ''}
                                 </div>
@@ -3879,8 +3881,7 @@ document.addEventListener("visibilitychange", async function(){
                             <div id="${expandId}" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #ecf0f1;">
                                 <p>合約總價: <strong>NT$${(contract.totalPrice || 0).toLocaleString()}</strong></p>
                                 <p>類型: ${contract.contractType} | 合作: ${contract.cooperationMethod}</p>
-                                <p>我方使用: ${usedHours}h${preUsedNote} | 剩餘: <strong style="${remainingStyle}">${remainingHours}h</strong></p>
-                                ${H.booked > 0 ? `<p style="font-size:12.5px;color:#e67e22;">其中 ${H.booked}h 已排未做，還能再排 ${H.usable}h</p>` : ''}
+                                <p>我方使用: ${usedHours}h${preUsedNote}</p>
                                 ${contract.notes ? `<p><strong>備註:</strong> ${escHtml(contract.notes)}` : ''}
                                 <div class="list-item-actions" style="margin-top: 10px;">
                                     ${!isEnded ? `<button class="btn btn-sm btn-secondary" onclick="editContract('${contract.id}')">編輯</button>` : ''}
@@ -4284,6 +4285,13 @@ document.addEventListener("visibilitychange", async function(){
                     if (booking.status === '已取消') statusBadgeClass = 'cancelled';
                     const expandId = `booking-expand-${booking.id}`;
                     const canDelete = booking.status !== '完成';
+                    let remainLine = '';
+                    if (contract && booking.status === '未開始') {
+                        const BH = contractHours(contract);
+                        const warn = BH.usable > 0 && BH.usable < 3 && (contract.contractStatus || '進行中') !== '已結束';
+                        remainLine = `<p>合約剩餘: <strong style="${warn ? 'color:#e74c3c;' : ''}">${BH.remain}h</strong></p>` +
+                            (BH.booked > 0 ? `<p style="font-size:12.5px;color:#e67e22;">其中 ${BH.booked}h 已排未做，還能再排 ${BH.usable}h</p>` : '');
+                    }
 
                     return `
                         <div class="list-item">
@@ -4291,6 +4299,7 @@ document.addEventListener("visibilitychange", async function(){
                                 <div style="flex: 1;">
                                     <h4>${booking.bookingDate} ${booking.bookingTime}</h4>
                                     <p>${escHtml(client.clientName)} | ${booking.serviceHours}小時</p>
+                                    ${remainLine}
                                     <p>狀態: <span class="status-badge ${statusBadgeClass}">${booking.status}</span></p>
                                     ${booking.status === '已取消' && booking.cancelReason ? `<p style="font-size:13px;color:#5f6b76;">原因：${escHtml(booking.cancelReason)}</p>` : ''}
                                 </div>
