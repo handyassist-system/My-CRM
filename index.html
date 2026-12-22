@@ -2129,7 +2129,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-102';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-104';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -2243,9 +2243,10 @@ document.addEventListener("visibilitychange", async function(){
             var sub = snap.val();
             if(!sub){
                 // 這台裝置或這個 Email 用過試用了嗎？用過就直接是「已到期」（CRM 沒有免費版）
-                var used=false;
-                try{ var t=await _crmTimeout(db.ref('trial_devices/crm/'+_crmDevId()).once('value'), CRM_VERIFY_TIMEOUT); used=!!t.val(); }catch(e){}
-                if(!used){ try{ var e2=await _crmTimeout(db.ref('trial_devices/crm/e_'+crmTrialEmailKey(email)).once('value'), CRM_VERIFY_TIMEOUT); used=!!e2.val(); }catch(e){} }
+                var used=false, chkFail=false;
+                try{ var t=await _crmTimeout(db.ref('trial_devices/crm/'+_crmDevId()).once('value'), CRM_VERIFY_TIMEOUT); used=!!t.val(); }catch(e){ chkFail=true; }
+                if(!used && !chkFail){ try{ var e2=await _crmTimeout(db.ref('trial_devices/crm/e_'+crmTrialEmailKey(email)).once('value'), CRM_VERIFY_TIMEOUT); used=!!e2.val(); }catch(e){ chkFail=true; } }
+                if(!used && chkFail) return { ok:false, retry:true, msg:'網路不穩，請稍後再試一次' };   // 讀不到「用過試用沒」就不給試用
                 if(used){
                     var recF={ email:email, plan:'free', expiry:'', status:'active', deviceLimit:1, clientsCreated:0, createdAt:now, lastSeen:now, devices:{} };
                     try{ await db.ref(CRM_SUBS_PATH+key).set(recF); }catch(e){}
@@ -2253,7 +2254,7 @@ document.addEventListener("visibilitychange", async function(){
                     return { ok:true, plan:'free', expiry:'', clientsCreated:0, trialUsedOnDevice:true };
                 }
                 var expTs = now + CRM_TRIAL_DAYS*86400000;
-                var rec = { email:email, plan:'trial', expiry:_crmYmd(expTs), status:'active',
+                var rec = { email:email, plan:'trial', expiry:_crmYmd(expTs), expiresAtMs:Date.parse(_crmYmd(expTs)+'T23:59:59'), status:'active',
                             deviceLimit:crmDeviceLimit('trial'), clientsCreated:0, createdAt:now, lastSeen:now, devices:{} };
                 try{ await db.ref(CRM_SUBS_PATH+key).set(rec); }catch(e){}
                 try{ await db.ref('trial_devices/crm/'+_crmDevId()).set({ firstTrialAt:now }); }catch(e){}
@@ -2417,6 +2418,7 @@ document.addEventListener("visibilitychange", async function(){
         function crmEnterOffline(){
             var m = null; try { m = JSON.parse(localStorage.getItem(CRM_LAST_USER_KEY) || 'null'); } catch(e){}
             if (!m || !m.email || !crmAllowed(m.email)) return false;
+            if (isCrmAdminEmail(m.email)) return false;   // 沒網路時，手機存的信箱不能當管理員進入
             var email = String(m.email).toLowerCase();
             crmUserEmail = email;
             setCrmPath(email);
@@ -2443,6 +2445,16 @@ document.addEventListener("visibilitychange", async function(){
         }
         // 逾時後才拿到登入的人（網路慢），補一道自動進入
         var _crmEntered = false;
+        // 另一個視窗／分頁換了登入的人：這個畫面重新載入，不要停在上一個人（尤其是管理員）的畫面
+        (function(){
+            try{
+                if (!auth) return;
+                auth.onAuthStateChanged(function(u){
+                    if (!crmUserEmail || !u || !u.email) return;
+                    if (String(u.email).toLowerCase() !== String(crmUserEmail).toLowerCase()) { location.reload(); }
+                });
+            }catch(e){}
+        })();
         function crmLateAuthWatch(){
             try{
                 if (!auth) return;
@@ -2566,6 +2578,8 @@ document.addEventListener("visibilitychange", async function(){
             var email = (input.value || '').trim();
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Email 格式不正確'; return; }
             if (!auth) { msg.textContent = '登入服務暫時無法使用，請確認網路'; return; }
+            var _cu = null; try { _cu = auth.currentUser; } catch(e){}
+            if (_cu && _cu.email && String(_cu.email).toLowerCase() === email.toLowerCase()) { msg.textContent = ''; await crmEnter(_cu.email); return; }
             btn.disabled = true; btn.textContent = '寄送中…';
             try {
                 await auth.sendSignInLinkToEmail(email, { url: location.href.split('#')[0].split('?')[0], handleCodeInApp: true });
@@ -2603,6 +2617,7 @@ document.addEventListener("visibilitychange", async function(){
                 var res = await auth.signInWithEmailAndPassword(em, pw);
                 var u = res && res.user;
                 if (!u || !crmAllowed(u.email)) { msg.textContent = '這個帳號沒有權限'; try{ await auth.signOut(); }catch(e){} return; }
+                try{ await u.reload(); await u.getIdToken(true); }catch(e){}   // 驗證信箱後，換新憑證（失敗不影響登入）
                 msg.textContent = '';
                 await crmEnter(u.email);
             } catch(e) {
@@ -6290,10 +6305,10 @@ document.addEventListener("visibilitychange", async function(){
       if(snap.val()){
         // 已經有帳號（多半是試用中的人付錢了）→ 只升級方案與到期日，
         // 不動 devices / clientsCreated，他既有的資料與裝置都保留
-        await ref.update({ plan:'full', expiry:exp, status:'active', deviceLimit:devLimit('full') });
+        await ref.update({ plan:'full', expiry:exp, expiresAtMs:Date.parse(exp+'T23:59:59'), status:'active', deviceLimit:devLimit('full') });
         toast('已升級　'+app.name+'　完整版　至 '+slash(exp));
       } else {
-        var rec = { email:v, plan:'full', expiry:exp, status:'active',
+        var rec = { email:v, plan:'full', expiry:exp, expiresAtMs:Date.parse(exp+'T23:59:59'), status:'active',
                     deviceLimit:devLimit('full'), createdAt:now, lastSeen:now, devices:{} };
         if(app.id === 'crm') rec.clientsCreated = 0;   // CRM 的記錄有這個欄位，缺了會跟 App 自建的格式不一致
         await ref.set(rec);
@@ -6383,7 +6398,7 @@ document.addEventListener("visibilitychange", async function(){
   async function activateFull(path){
     try{
       var next = ymd(addMonths(Date.now(), 12));
-      await firebase.database().ref(path).update({ plan:'full', expiry:next, status:'active', deviceLimit:devLimit('full') });
+      await firebase.database().ref(path).update({ plan:'full', expiry:next, expiresAtMs:Date.parse(next+'T23:59:59'), status:'active', deviceLimit:devLimit('full') });
       toast('已開通完整版，到期 '+slash(next));
       closeSheet(); await load();
     }catch(e){ toast(fail('開通', e)); }
@@ -6399,7 +6414,7 @@ document.addEventListener("visibilitychange", async function(){
     var next=ymd(dt);
     confirmBox('把「'+email+'」的'+appName+'到期日改為 '+slash(next)+'？', async function(){
       try{
-        await firebase.database().ref(path).update({ expiry:next });
+        await firebase.database().ref(path).update({ expiry:next, expiresAtMs:Date.parse(next+'T23:59:59') });
         toast('到期日已改為 '+slash(next));
         closeSheet(); await load();
       }catch(e){ toast(fail('修改', e)); }
@@ -6412,7 +6427,7 @@ document.addEventListener("visibilitychange", async function(){
       var cur=snap.val(), now=Date.now();
       var base = cur ? Math.max(Date.parse(cur+'T23:59:59'), now) : now;
       var next = ymd(addMonths(base, months));
-      await firebase.database().ref(path).update({ expiry:next, status:'active' });
+      await firebase.database().ref(path).update({ expiry:next, expiresAtMs:Date.parse(next+'T23:59:59'), status:'active' });
       toast('已延長至 '+slash(next));
       closeSheet(); await load();
     }catch(e){ toast(fail('續約', e)); }
