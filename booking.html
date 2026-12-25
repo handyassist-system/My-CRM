@@ -158,7 +158,7 @@ function maxDate(){return addMonthClamped(todayStr())}
 
 /* ---------- 開放時段（和後端同一套規則） ---------- */
 function isHoliday(date,c){c=c||{};if(c.holidays&&c.holidays[date])return true;if(c.workdays&&c.workdays[date])return false;var w=dowOf(date);return w===0||w===6}
-function periodsFor(date,c){c=c||{};if(isHoliday(date,c))return c.weekendDay!==false?['am','pm']:[];return c.weekdayEvening!==false?['eve']:[]}
+function periodsFor(date,c){c=c||{};var base=isHoliday(date,c)?(c.weekendDay!==false?['am','pm']:[]):(c.weekdayEvening!==false?['eve']:[]);var ex=c.opened&&c.opened[date];if(!ex)return base;return ['am','pm','eve'].filter(function(k){return base.indexOf(k)>=0||ex[k]===true})}
 function openPeriods(date){var c=(pub&&pub.config)||{},t=(pub&&pub.taken)||{};
  return periodsFor(date,c).filter(function(p){return !(c.closed&&c.closed[date]&&c.closed[date][p])&&!t[date+'_'+p]})}
 

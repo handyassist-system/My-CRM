@@ -815,6 +815,34 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
 .bq-add{width:100%;margin-top:10px;padding:11px;border:1px dashed #4A7A9B;border-radius:10px;background:#fff;color:#4A7A9B;font-weight:700;font-size:14px}
 .bq-pbtn{width:100%;padding:11px;border:0;border-radius:10px;background:#4A7A9B;color:#fff;font-weight:700;font-size:14px}
 
+.bq-nav{display:flex;justify-content:space-between;align-items:center;margin:6px 0 8px;color:#2c3e50;font-size:16px}
+.bq-nav span{color:#4a7a9b;font-size:26px;padding:0 12px;cursor:pointer}.bq-nav span.off{opacity:.25;pointer-events:none}
+.bq-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.bq-wd{text-align:center;color:#8a93a0;font-size:12px;padding:2px}
+.bq-cd{min-height:52px;border-radius:9px;background:#f3f1ec;padding:4px 1px;text-align:center;font-size:14px;cursor:pointer}
+.bq-cd b{display:block;font-weight:600;color:#2c3e50}.bq-cd i{display:block;font-style:normal;font-size:9.5px;line-height:1.25;color:#555}
+.bq-cd.e{background:none;cursor:default}.bq-cd.past{background:none;opacity:.35;cursor:default}
+.bq-cd.hol{background:#fde8e6}.bq-cd i.hl{color:#c0392b}
+.bq-cd.cls{background:#d9dde3}
+.bq-cd i.n{color:#fff;background:#4a7a9b;border-radius:6px;margin:2px 2px 0;padding:1px 0}
+.bq-cd.td b{text-decoration:underline}
+.bq-lg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:#555}.bq-lg s{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:4px;text-decoration:none}
+.bq-op{border:1.5px solid #d6d9de;border-radius:12px;padding:12px;margin-bottom:8px;font-size:15px;font-weight:600;color:#2c3e50;cursor:pointer}
+.bq-op.on{border-color:#4a7a9b;background:#eaf2f7}
+.bq-cd.opn{background:#dff3e6}.bq-cd i.op2{color:#1f7a4d;font-weight:700}
+.bq-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eef1f3}
+.bq-row b{display:block;font-size:16px;color:#2c3e50}.bq-row small{font-size:12px;color:#777}.bq-row u{text-decoration:none;color:#a35b00;font-weight:700}
+.bq-tg2{}
+.bq-row .bq-tg{width:52px;height:30px;border-radius:15px;background:#c9ced6;position:relative;border:0;flex:none}
+.bq-row .bq-tg:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.bq-row .bq-tg.on{background:#4a7a9b}.bq-row .bq-tg.on:after{left:25px}.bq-row .bq-tg.sp{background:#2e9e5b}
+#bq-tmr{display:none;background:#eaf2f7;border:1px solid #c5d9e6;border-radius:14px;padding:12px 14px;margin:0 0 14px}
+#bq-tmr.on{display:block}
+#bq-tmr .bq-tt{font-weight:800;color:#2c5876;font-size:15px;margin-bottom:6px}
+#bq-tmr .bq-tr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #d6e5ef;font-size:14px;color:#2c3e50}
+#bq-tmr .bq-tr button{border:1px solid #4a7a9b;background:#fff;color:#4a7a9b;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
+.bq-cash{display:block;width:100%;margin:0 0 12px;padding:13px;border:0;border-radius:12px;background:#2e9e5b;color:#fff;font-size:15px;font-weight:800}.bq-cash.done{background:#d5ead9;color:#1f7a4d}
+
 </style>
 </head>
 <body>
@@ -4845,6 +4873,7 @@ document.addEventListener("visibilitychange", async function(){
 
             closeBookingStatusModal();
             updateAllTabs();
+            try { if (newStatus === '完成' && window.BQ && BQ.afterDone) BQ.afterDone(bookingId); } catch (e) {}
         });
 
         // ==================== 收款管理 ====================
@@ -5585,6 +5614,7 @@ document.addEventListener("visibilitychange", async function(){
                     ${client.address ? `<p style="font-size:13px;color:#5f6b76;">📍 ${mapLink(client.address)}</p>` : ''}
                     ${client.applianceName ? `<p style="font-size:13px;color:#5f6b76;">電器：${escHtml(client.applianceName)}${client.warrantyStatus ? '（' + escHtml(client.warrantyStatus) + '）' : ''}</p>` : ''}
                     ${client.notes ? `<p style="font-size:13px;color:#5f6b76;">備註：${escHtml(client.notes)}</p>` : ''}
+                    ${window.BQ && BQ.perkLine ? BQ.perkLine(client) : ''}
                 </div>
                 <div class="set-sec" style="margin:6px 0 10px;">進行中的合約</div>
                 <div style="margin-bottom:14px;">${contractHtml}</div>
@@ -7647,7 +7677,7 @@ upgradeSheet.init({
   function addDays(ds, n) { var p = ds.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10); }
   function md(ds) { var p = ds.split('-'); return (+p[1]) + '/' + (+p[2]) + '（週' + WD[dow(ds)] + '）'; }
   function isHol(ds, c) { c = c || {}; if (c.holidays && c.holidays[ds]) return true; if (c.workdays && c.workdays[ds]) return false; var w = dow(ds); return w === 0 || w === 6; }
-  function periodsFor(ds, c) { c = c || {}; var we = c.weekendDay !== false, ev = c.weekdayEvening !== false; if (isHol(ds, c)) return we ? ['am', 'pm'] : []; return ev ? ['eve'] : []; }
+  function periodsFor(ds, c) { c = c || {}; var we = c.weekendDay !== false, ev = c.weekdayEvening !== false, base = isHol(ds, c) ? (we ? ['am', 'pm'] : []) : (ev ? ['eve'] : []), ex = c.opened && c.opened[ds]; if (!ex) return base; return ['am', 'pm', 'eve'].filter(function (k) { return base.indexOf(k) >= 0 || ex[k] === true; }); }
   function periodOf(t) { for (var k in PERIODS) if (PERIODS[k].times.indexOf(t) >= 0) return k; return null; }
   function endTime(t, h) { var p = String(t).split(':'), m = (+p[0]) * 60 + (+p[1]) + Math.round((parseFloat(h) || 0) * 60); return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
   function slotState(ds, per) {
@@ -7744,12 +7774,12 @@ upgradeSheet.init({
   function renderEntry() {
     var on = adminOn(), pane = $('bookings'), nav = document.querySelector('.nav-btn[data-tab="bookings"] .ic');
     var e = $('bq-entry');
-    if (!on || !pane) { if (e) e.classList.remove('on'); var d0 = $('bq-dot'); if (d0) d0.remove(); return; }
+    if (!on || !pane) { var tm0 = $('bq-tmr'); if (tm0) tm0.classList.remove('on'); if (e) e.classList.remove('on'); var d0 = $('bq-dot'); if (d0) d0.remove(); return; }
     if (!e) {
       e = document.createElement('div'); e.id = 'bq-entry'; e.onclick = function () { BQ.open(); };
       var h = pane.querySelector('h2'); if (h) h.insertAdjacentElement('afterend', e); else pane.insertBefore(e, pane.firstChild);
     }
-    var s = sorted(), n = s.pending.length, m = s.rebook.length;
+    var s = sorted(), n = s.pending.length, m = s.rebook.length; try { renderTmr(); } catch (e3) {}
     e.className = 'on' + (n === 0 ? ' zero' : '');
     e.innerHTML = '<div><b>📥 線上預約申請</b><div class="bq-sub">' + (S.err ? esc(S.err) + '，點一下重試' : (n ? n + ' 筆待確認' : '目前沒有待確認的預約') + (m ? '・' + m + ' 筆改約中' : '')) + '</div></div><span class="bq-n">' + n + '</span>';
     if (nav) {
@@ -7992,14 +8022,155 @@ upgradeSheet.init({
       '<div class="bq-box"><div class="bq-bt">開放的時段</div>' +
       '<div class="bq-sw"><div><div class="t">假日白天</div><div class="d">週六日、國定假日　上午＋下午</div></div><button class="bq-tg ' + (we ? 'on' : '') + '" onclick="BQ.toggle(\'weekendDay\',' + (we ? 'false' : 'true') + ')"></button></div>' +
       '<div class="bq-sw"><div><div class="t">平日晚上</div><div class="d">週一至週五　18:30–20:00</div></div><button class="bq-tg ' + (ev ? 'on' : '') + '" onclick="BQ.toggle(\'weekdayEvening\',' + (ev ? 'false' : 'true') + ')"></button></div></div>' +
-      '<div class="bq-box"><div class="bq-bt">不開放的日期</div>' +
-      (cl.length ? cl.map(function (x) { return '<div class="bq-day"><div><b style="font-size:15px;color:#2c3e50">' + md(x.d) + '</b>' + (x.ks.length === 3 ? '<i>整天</i>' : x.ks.map(function (k) { return '<i>僅' + PERIODS[k].label + '</i>'; }).join('')) + '</div><span class="x" onclick="BQ.delClosed(\'' + x.d + '\')">✕</span></div>'; }).join('') : '<div class="bq-sm" style="padding:10px 0">目前沒有不開放的日期</div>') +
-      '<div id="bq-addbox" style="display:none;margin-top:10px"><div class="bq-f"><label>起始日期</label><input type="date" id="bq-c1"></div><div class="bq-f"><label>結束日期（只休一天可不填）</label><input type="date" id="bq-c2"></div><div class="bq-f"><label>不開放的時段</label><select id="bq-cp"><option value="all">整天</option><option value="am">僅上午</option><option value="pm">僅下午</option><option value="eve">僅晚上</option></select></div><button class="bq-pbtn" onclick="BQ.addClosed()">加入</button></div>' +
-      '<button class="bq-add" id="bq-addbtn" onclick="document.getElementById(\'bq-addbox\').style.display=\'block\';this.style.display=\'none\'">＋ 新增不開放日期</button></div>' +
+      calBoxHtml() +
       '<div class="bq-box"><div class="bq-bt">國定假日與補班日</div><div style="font-size:14px;color:#2c3e50;margin:8px 0;line-height:1.7">' +
       (years.length ? years.map(function (y) { return y + ' 年：國定假日 <b>' + (hy[y] || 0) + '</b> 天、補班日 <b>' + (wy[y] || 0) + '</b> 天'; }).join('<br>') : '尚未匯入') +
       '<br><span style="font-size:12px;color:#7f8c8d">國定假日當作假日，開放白天時段；補班日當作平日。</span></div><button class="bq-pbtn" id="bq-impbtn" onclick="BQ.importHol()">匯入國定假日（今年與明年）</button></div>';
     body.innerHTML = h;
+  }
+  /* ---------- 月曆（預約設定）---------- */
+  function ymOf(ds) { return ds.slice(0, 7); }
+  function addMonth(ym, n) { var p = ym.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1 + n, 1)); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1); }
+  function bookingsOn(ds) {
+    var st = svcType(), out = [];
+    (store.data.bookings || []).forEach(function (b) {
+      if (b.bookingDate !== ds || b.status === '已取消') return;
+      var c = null; try { c = store.bookingClient(b); } catch (e) {}
+      if (st && c && c.serviceTypeId && c.serviceTypeId !== st.id) return;
+      out.push({ t: b.bookingTime || '', n: c ? c.clientName : '' });
+    });
+    out.sort(function (x, y) { return x.t < y.t ? -1 : 1; });
+    return out;
+  }
+  function openedKeys(ds) { var o = (S.config && S.config.opened && S.config.opened[ds]) || {}; return ['am', 'pm', 'eve'].filter(function (k) { return o[k]; }); }
+  function baseOn(ds, k) { var c = S.config || {}, b = isHol(ds, c) ? (c.weekendDay !== false ? ['am', 'pm'] : []) : (c.weekdayEvening !== false ? ['eve'] : []); return b.indexOf(k) >= 0; }
+  function closedKeys(ds) { var o = (S.config && S.config.closed && S.config.closed[ds]) || {}; return ['am', 'pm', 'eve'].filter(function (k) { return o[k]; }); }
+  function calBoxHtml() {
+    var today = twToday(), cur = S.calMonth || ymOf(today), c = S.config || {};
+    if (cur < ymOf(today)) cur = ymOf(today); S.calMonth = cur;
+    var p = cur.split('-').map(Number), first = cur + '-01', lead = dow(first), days = new Date(Date.UTC(p[0], p[1], 0)).getUTCDate();
+    var cells = '', i;
+    for (i = 0; i < lead; i++) cells += '<div class="bq-cd e"></div>';
+    for (i = 1; i <= days; i++) {
+      var ds = cur + '-' + pad(i), past = ds < today, cls = 'bq-cd', sub = '';
+      if (past) cls += ' past';
+      else {
+        var ks = closedKeys(ds), bk = bookingsOn(ds).length;
+        if (c.holidays && c.holidays[ds]) { cls += ' hol'; sub += '<i class="hl">' + esc(c.holidays[ds]) + '</i>'; }
+        else if (c.workdays && c.workdays[ds]) sub += '<i class="hl">補班</i>';
+        if (ks.length) { cls += ' cls'; sub = '<i>休' + (ks.length === 3 ? '' : '·' + ks.map(function (k) { return PERIODS[k].label; }).join('')) + '</i>'; }
+        var ok2 = openedKeys(ds).filter(function (k) { return !baseOn(ds, k); });
+        if (ok2.length && !ks.length) { cls += ' opn'; sub += '<i class="op2">開·' + ok2.map(function (k) { return PERIODS[k].label; }).join('') + '</i>'; }
+        if (bk) { cls += ' bk'; sub += '<i class="n">' + bk + '筆</i>'; }
+        if (ds === today) cls += ' td';
+      }
+      cells += '<div class="' + cls + '"' + (past ? '' : ' onclick="BQ.pickDay(\'' + ds + '\')"') + '><b>' + i + '</b>' + sub + '</div>';
+    }
+    var head = '日一二三四五六'.split('').map(function (x) { return '<div class="bq-wd">' + x + '</div>'; }).join('');
+    var canPrev = cur > ymOf(today), canNext = cur < addMonth(ymOf(today), 12);
+    return '<div class="bq-box"><div class="bq-bt">預約月曆</div>' +
+      '<div class="bq-nav"><span class="' + (canPrev ? '' : 'off') + '" onclick="BQ.calNav(-1)">‹</span><b>' + p[0] + ' 年 ' + p[1] + ' 月</b><span class="' + (canNext ? '' : 'off') + '" onclick="BQ.calNav(1)">›</span></div>' +
+      '<div class="bq-cal">' + head + cells + '</div>' +
+      '<div class="bq-lg"><span><s style="background:#4a7a9b"></s>已有預約</span><span><s style="background:#d9dde3"></s>不開放</span><span><s style="background:#fde8e6"></s>國定假日</span><span><s style="background:#f3f1ec"></s>正常開放</span><span><s style="background:#dff3e6"></s>臨時加開</span></div>' +
+      '<div class="bq-sm" style="margin-top:8px">點日期可設定開放或不開放。</div>' +
+      '<div id="bq-addbox" style="display:none;margin-top:10px"><div class="bq-f"><label>起始日期</label><input type="date" id="bq-c1"></div><div class="bq-f"><label>結束日期（只休一天可不填）</label><input type="date" id="bq-c2"></div><div class="bq-f"><label>不開放的時段</label><select id="bq-cp"><option value="all">整天</option><option value="am">僅上午</option><option value="pm">僅下午</option><option value="eve">僅晚上</option></select></div><button class="bq-pbtn" onclick="BQ.addClosed()">加入</button></div>' +
+      '<button class="bq-add" id="bq-addbtn" onclick="document.getElementById(\'bq-addbox\').style.display=\'block\';this.style.display=\'none\'">連續多天不開放</button></div>';
+  }
+  function calNav(n) { S.calMonth = addMonth(S.calMonth || ymOf(twToday()), n); renderSettings(); }
+  function pickDay(ds) {
+    var c = S.config || {}, hol = isHol(ds, c), ks = closedKeys(ds), os = openedKeys(ds), bs = bookingsOn(ds), v = {};
+    ['am', 'pm', 'eve'].forEach(function (k) { v[k] = (baseOn(ds, k) && ks.indexOf(k) < 0) || os.indexOf(k) >= 0; });
+    S.pick = { d: ds, v: v };
+    var rows = ['am', 'pm', 'eve'].map(function (k) {
+      var b = baseOn(ds, k), note = b ? '' : '<u>' + (hol ? '假日' : '平日') + '預設不開放</u>';
+      return '<div class="bq-row"><div><b>' + PERIODS[k].label + '</b><small>' + PERIODS[k].times[0] + '–' + PERIODS[k].times[PERIODS[k].times.length - 1] + '　' + note + '</small></div><button type="button" class="bq-tg' + (v[k] ? ' on' : '') + (v[k] && !b ? ' sp' : '') + '" data-k="' + k + '" onclick="BQ.pickTg(this)"></button></div>';
+    }).join('');
+    sheet('<div class="bq-sh"><b>' + md(ds) + '</b><span onclick="BQ.closeSheet()">✕</span></div>' +
+      (bs.length ? '<div class="bq-sm" style="margin:2px 0 6px;line-height:1.7;color:#4a7a9b">已有 ' + bs.length + ' 筆預約（' + bs.map(function (x) { return esc(x.t + (x.n ? ' ' + x.n : '')); }).join('、') + '）</div>' : '') +
+      rows + '<button class="bq-pbtn" style="margin-top:12px" onclick="BQ.saveDay()">儲存</button>' +
+      '<div class="bq-sm" style="margin-top:8px">綠色代表你臨時加開。已經確認的預約不會被取消，只是不再接受新的預約。</div>');
+  }
+  function pickTg(el) {
+    var k = el.getAttribute('data-k'), on = !el.classList.contains('on'); S.pick.v[k] = on;
+    el.classList.toggle('on', on); el.classList.toggle('sp', on && !baseOn(S.pick.d, k));
+  }
+  async function saveDay() {
+    var pk = S.pick; if (!pk) return; var cl = {}, op = {};
+    ['am', 'pm', 'eve'].forEach(function (k) { var b = baseOn(pk.d, k); if (b && !pk.v[k]) cl[k] = true; if (!b && pk.v[k]) op[k] = true; });
+    try {
+      var cK = Object.keys(cl).length, oK = Object.keys(op).length;
+      if (cK) await rdb(PUB + '/config/closed/' + pk.d).set(cl); else await rdb(PUB + '/config/closed/' + pk.d).remove();
+      if (oK) await rdb(PUB + '/config/opened/' + pk.d).set(op); else await rdb(PUB + '/config/opened/' + pk.d).remove();
+      S.config.closed = S.config.closed || {}; S.config.opened = S.config.opened || {};
+      if (cK) S.config.closed[pk.d] = cl; else delete S.config.closed[pk.d];
+      if (oK) S.config.opened[pk.d] = op; else delete S.config.opened[pk.d];
+      BQ.closeSheet(); toast('已儲存'); renderSettings();
+    } catch (e) { toast('沒有存到，請檢查網路後再試', 3000); }
+  }
+  /* ---------- 完成訊息、明天提醒、已用優惠 ---------- */
+  function isDustSvc(client) { try { var t = client && store.getServiceType(client.serviceTypeId); return !!(t && /除塵蟎/.test(t.typeName || '')); } catch (e) { return false; } }
+  function num(x) { var n = parseFloat(x) || 0; return String(Math.round(n * 100) / 100); }
+  function afterDone(bookingId) {
+    if (!adminOn()) return;
+    var b = store.getBooking(bookingId); if (!b || b.status !== '完成') return;
+    var contract = b.contractId ? store.getContract(b.contractId) : null;
+    var client = contract ? store.getClient(contract.clientId) : store.getClient(b.clientId);
+    if (!client || !isDustSvc(client)) return;
+    var lines = ['您好，今天的除塵蟎服務已完成，謝謝您。'];
+    if (contract) {
+      var H = contractHours(contract);
+      lines.push(H.remain > 0 ? '本次使用 ' + num(b.serviceHours) + ' 次，合約剩餘 ' + num(H.remain) + ' 次。' : '合約次數已全部使用完畢。');
+      if (H.remain > 0) lines.push('如需預約下次服務，隨時告訴我們。');
+    } else lines.push('如有任何問題，歡迎隨時告訴我們。');
+    var msg = lines.join('\n');
+    var pay = (store.data.payments || []).filter(function (p) { return p.bookingId === bookingId; })[0];
+    var cash = !contract && (client.clientSource || '自接') === '自接';
+    var payBtn = (pay && pay.paymentStatus === '未收') ? '<button type="button" class="bq-cash" id="bq-cash" onclick="BQ.markPaid(\'' + esc(bookingId) + '\')">' + (cash ? '💵 已收現金 ' : '💵 標為已收 ') + fmt(pay.amountDue) + '</button>' : '';
+    setTimeout(function () {
+      sheet('<div class="bq-sh"><b>✅ 已標為完成</b><span onclick="BQ.closeSheet()">✕</span></div>' + payBtn +
+        '<div class="bq-sm" style="line-height:1.7;margin-bottom:12px">請複製下面訊息，傳給客人：</div><div class="bq-msg" id="bq-msgtxt">' + esc(msg) + '</div>' +
+        '<div class="bq-btns"><button class="p" onclick="BQ.copy()">📋 複製訊息</button><button class="s" onclick="BQ.closeSheet()">關閉</button></div>');
+    }, 350);
+  }
+  function markPaid(bookingId) {
+    var pay = (store.data.payments || []).filter(function (p) { return p.bookingId === bookingId; })[0], b = $('bq-cash');
+    if (!pay || pay.paymentStatus !== '未收') { if (b) b.remove(); return; }
+    pay.paymentStatus = '已收'; pay.actualPaymentDate = twToday();
+    try { store.save(); } catch (e) {}
+    try { updateAllTabs(); } catch (e) {}
+    if (b) { b.disabled = true; b.textContent = '✅ 已標為已收 ' + fmt(pay.amountDue); b.className = 'bq-cash done'; }
+    toast('已標為已收', 1800);
+  }
+  function tomorrowList() {
+    var t = addDays(twToday(), 1), out = [];
+    (store.data.bookings || []).forEach(function (b) {
+      if (b.bookingDate !== t || b.status !== '未開始') return;
+      var c = null; try { c = store.bookingClient(b); } catch (e) {}
+      if (!c || !isDustSvc(c)) return;
+      out.push({ t: b.bookingTime || '', n: c.clientName || '' });
+    });
+    out.sort(function (x, y) { return x.t < y.t ? -1 : 1; });
+    return out;
+  }
+  function renderTmr() {
+    var pane = $('bookings'), e = $('bq-tmr'), list = adminOn() && pane ? tomorrowList() : [];
+    if (!list.length) { if (e) e.classList.remove('on'); return; }
+    if (!e) {
+      e = document.createElement('div'); e.id = 'bq-tmr';
+      var a = $('bq-entry'); if (a) a.insertAdjacentElement('afterend', e); else { var h = pane.querySelector('h2'); if (h) h.insertAdjacentElement('afterend', e); else pane.insertBefore(e, pane.firstChild); }
+    }
+    e.className = 'on';
+    e.innerHTML = '<div class="bq-tt">⏰ 明天有 ' + list.length + ' 筆預約</div>' + list.map(function (x) {
+      return '<div class="bq-tr"><span><b>' + esc(x.t) + '</b>　' + esc(x.n) + '</span><button type="button" onclick="BQ.copyTmr(\'' + esc(x.t) + '\')">複製提醒</button></div>';
+    }).join('');
+  }
+  function copyTmr(t) {
+    var msg = '您好，提醒您明天 ' + t + ' 有預約除塵蟎服務。\n如需調整，請隨時告訴我們，謝謝您。';
+    copyText(msg).then(function (ok) { toast(ok ? '已複製 ' + t + ' 的提醒' : '複製失敗，請稍後再試', 2200); });
+  }
+  function perkLine(client) {
+    var a = []; if (client && client.perkFirst) a.push('首次單次折扣'); if (client && client.perkLine) a.push('LINE 折扣');
+    return a.length ? '<p style="font-size:13px;color:#a35b00;font-weight:700;">已用優惠：' + a.join('、') + '</p>' : '';
   }
   async function openSettings() {
     var pg = $('setpg-booking'); if (!pg) return;
@@ -8009,10 +8180,19 @@ upgradeSheet.init({
   }
   async function cleanPast() {
     if (!adminOn()) return;
-    var c = (S.config && S.config.closed) || {}, today = twToday(), ups = {};
+    var today = twToday(), ups = {}, tk = {}, hl = {}, wk = {}, c = (S.config && S.config.closed) || {};
     Object.keys(c).forEach(function (d) { if (d < today) ups[d] = null; });
-    if (!Object.keys(ups).length) return;
-    try { await rdb(PUB + '/config/closed').update(ups); Object.keys(ups).forEach(function (d) { delete S.config.closed[d]; }); } catch (e) {}
+    Object.keys((S.config && S.config.holidays) || {}).forEach(function (d) { if (d < today) hl[d] = null; });
+    Object.keys((S.config && S.config.workdays) || {}).forEach(function (d) { if (d < today) wk[d] = null; });
+    Object.keys(S.taken || {}).forEach(function (k) { if (k.slice(0, 10) < today) tk[k] = null; });
+    var op0 = {}; Object.keys((S.config && S.config.opened) || {}).forEach(function (d) { if (d < today) op0[d] = null; });
+    var jobs = [];
+    if (Object.keys(op0).length) jobs.push(rdb(PUB + '/config/opened').update(op0).then(function () { Object.keys(op0).forEach(function (d) { delete S.config.opened[d]; }); }));
+    if (Object.keys(ups).length) jobs.push(rdb(PUB + '/config/closed').update(ups).then(function () { Object.keys(ups).forEach(function (d) { delete S.config.closed[d]; }); }));
+    if (Object.keys(hl).length) jobs.push(rdb(PUB + '/config/holidays').update(hl).then(function () { Object.keys(hl).forEach(function (d) { delete S.config.holidays[d]; }); }));
+    if (Object.keys(wk).length) jobs.push(rdb(PUB + '/config/workdays').update(wk).then(function () { Object.keys(wk).forEach(function (d) { delete S.config.workdays[d]; }); }));
+    if (Object.keys(tk).length) jobs.push(rdb(PUB + '/taken').update(tk).then(function () { Object.keys(tk).forEach(function (d) { delete S.taken[d]; }); }));
+    try { await Promise.all(jobs); } catch (e) {}
   }
   async function toggle(k, v) {
     try { var o = {}; o[k] = v; await rdb(PUB + '/config').update(o); S.config = S.config || {}; S.config[k] = v; renderSettings(); }
@@ -8095,7 +8275,7 @@ upgradeSheet.init({
     closeSheet: function () { var o = $('bq-ov'); if (o) o.classList.remove('on'); },
     refresh: load, confirm: openConfirm, doConfirm: doConfirm, decline: openDecline, markRebook: markRebook, finish: finish, line: setLine,
     copy: function () { copyText($('bq-msgtxt').textContent).then(function (ok) { toast(ok ? '已複製' : '複製失敗，請長按文字手動複製', 2500); }); },
-    openSettings: openSettings, toggle: toggle, addClosed: addClosed, delClosed: delClosed, importHol: importHol,
+    afterDone: afterDone, markPaid: markPaid, copyTmr: copyTmr, perkLine: perkLine, openSettings: openSettings, calNav: calNav, pickDay: pickDay, pickTg: pickTg, saveDay: saveDay, toggle: toggle, addClosed: addClosed, delClosed: delClosed, importHol: importHol,
     _S: S, _analyze: analyze, _calc: calc, _parseHol: parseHol, _warn: warnings
   };
 
