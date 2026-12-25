@@ -846,6 +846,12 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
 .bq-pr b{display:block;font-size:15px;color:#2c3e50}.bq-pr small{display:block;font-size:12px;color:#7f8c8d;margin-top:2px}
 .bq-in{display:flex;align-items:center;gap:6px;border:1.5px solid #d6d9de;border-radius:10px;padding:6px 10px;width:130px;color:#7f8c8d;font-size:13px;justify-content:flex-end;background:#fff}
 .bq-in input{width:80px;border:0;outline:0;text-align:right;font-size:17px;font-weight:700;color:#2c3e50;background:transparent;-moz-appearance:textfield}
+.bq-cd.hol b{color:#c0392b}
+.bq-cd{min-height:46px;border-radius:12px}
+.bq-cd.on{background:#cfe8d6}.bq-cd.on b{color:#1f3d2b}
+.bq-cd.off{background:#d9dde3}.bq-cd.off b{color:#6b7280}
+.bq-cd.past{background:none}.bq-cd.past b{color:#c3c8cf}
+.bq-cd.rd b{color:#c0392b!important}.bq-cd.rd.off b{color:#d98a80!important}.bq-cd.rd.past b{color:#e5b5ae!important}
 
 </style>
 </head>
@@ -2226,7 +2232,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-105';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-108';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -8073,33 +8079,29 @@ upgradeSheet.init({
   function openedKeys(ds) { var o = (S.config && S.config.opened && S.config.opened[ds]) || {}; return ['am', 'pm', 'eve'].filter(function (k) { return o[k]; }); }
   function baseOn(ds, k) { var c = S.config || {}, b = isHol(ds, c) ? (c.weekendDay !== false ? ['am', 'pm'] : []) : (c.weekdayEvening !== false ? ['eve'] : []); return b.indexOf(k) >= 0; }
   function closedKeys(ds) { var o = (S.config && S.config.closed && S.config.closed[ds]) || {}; return ['am', 'pm', 'eve'].filter(function (k) { return o[k]; }); }
+  function maxBookDate(today) { var p = today.split('-').map(Number), y = p[0], m = p[1] + 1, d = p[2]; if (m > 12) { m = 1; y++; } var dim = new Date(Date.UTC(y, m, 0)).getUTCDate(); return y + '-' + pad(m) + '-' + pad(Math.min(d, dim)); }
+  function dayBookable(ds) { var c = S.config || {}, t = S.taken || {}; return periodsFor(ds, c).some(function (k) { return !(c.closed && c.closed[ds] && c.closed[ds][k]) && !t[ds + '_' + k]; }); }
   function calBoxHtml() {
     var today = twToday(), cur = S.calMonth || ymOf(today), c = S.config || {};
     if (cur < ymOf(today)) cur = ymOf(today); S.calMonth = cur;
     var p = cur.split('-').map(Number), first = cur + '-01', lead = dow(first), days = new Date(Date.UTC(p[0], p[1], 0)).getUTCDate();
     var cells = '', i;
     for (i = 0; i < lead; i++) cells += '<div class="bq-cd e"></div>';
+    var mnD = addDays(today, 3), mxD = maxBookDate(today);
     for (i = 1; i <= days; i++) {
-      var ds = cur + '-' + pad(i), past = ds < today, cls = 'bq-cd', sub = '';
+      var ds = cur + '-' + pad(i), past = ds < today, cls = 'bq-cd';
       if (past) cls += ' past';
-      else {
-        var ks = closedKeys(ds), bk = bookingsOn(ds).length;
-        if (c.holidays && c.holidays[ds]) { cls += ' hol'; sub += '<i class="hl">' + esc(c.holidays[ds]) + '</i>'; }
-        else if (c.workdays && c.workdays[ds]) sub += '<i class="hl">補班</i>';
-        if (ks.length) { cls += ' cls'; sub = '<i>休' + (ks.length === 3 ? '' : '·' + ks.map(function (k) { return PERIODS[k].label; }).join('')) + '</i>'; }
-        var ok2 = openedKeys(ds).filter(function (k) { return !baseOn(ds, k); });
-        if (ok2.length && !ks.length) { cls += ' opn'; sub += '<i class="op2">開·' + ok2.map(function (k) { return PERIODS[k].label; }).join('') + '</i>'; }
-        if (bk) { cls += ' bk'; sub += '<i class="n">' + bk + '筆</i>'; }
-        if (ds === today) cls += ' td';
-      }
-      cells += '<div class="' + cls + '"' + (past ? '' : ' onclick="BQ.pickDay(\'' + ds + '\')"') + '><b>' + i + '</b>' + sub + '</div>';
+      else cls += (ds >= mnD && ds <= mxD && dayBookable(ds)) ? ' on' : ' off';
+      if (isHol(ds, c)) cls += ' rd';
+      if (ds === today) cls += ' td';
+      cells += '<div class="' + cls + '"' + (past ? '' : ' onclick="BQ.pickDay(\'' + ds + '\')"') + '><b>' + i + '</b></div>';
     }
     var head = '日一二三四五六'.split('').map(function (x) { return '<div class="bq-wd">' + x + '</div>'; }).join('');
     var canPrev = cur > ymOf(today), canNext = cur < addMonth(ymOf(today), 12);
     return '<div class="bq-box"><div class="bq-bt">預約月曆</div>' +
       '<div class="bq-nav"><span class="' + (canPrev ? '' : 'off') + '" onclick="BQ.calNav(-1)">‹</span><b>' + p[0] + ' 年 ' + p[1] + ' 月</b><span class="' + (canNext ? '' : 'off') + '" onclick="BQ.calNav(1)">›</span></div>' +
       '<div class="bq-cal">' + head + cells + '</div>' +
-      '<div class="bq-lg"><span><s style="background:#4a7a9b"></s>已有預約</span><span><s style="background:#d9dde3"></s>不開放</span><span><s style="background:#fde8e6"></s>國定假日</span><span><s style="background:#f3f1ec"></s>正常開放</span><span><s style="background:#dff3e6"></s>臨時加開</span></div>' +
+      '<div class="bq-lg"><span><s style="background:#cfe8d6"></s>客人約得到</span><span><s style="background:#d9dde3"></s>客人約不到</span><span><b style="color:#c0392b">紅字</b>假日</span></div>' +
       '<div class="bq-sm" style="margin-top:8px">點日期可設定開放或不開放。</div>' +
       '<div id="bq-addbox" style="display:none;margin-top:10px"><div class="bq-f"><label>起始日期</label><input type="date" id="bq-c1"></div><div class="bq-f"><label>結束日期（只休一天可不填）</label><input type="date" id="bq-c2"></div><div class="bq-f"><label>不開放的時段</label><select id="bq-cp"><option value="all">整天</option><option value="am">僅上午</option><option value="pm">僅下午</option><option value="eve">僅晚上</option></select></div><button class="bq-pbtn" onclick="BQ.addClosed()">加入</button></div>' +
       '<button class="bq-add" id="bq-addbtn" onclick="document.getElementById(\'bq-addbox\').style.display=\'block\';this.style.display=\'none\'">連續多天不開放</button></div>';

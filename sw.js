@@ -1,4 +1,4 @@
-// build 1009-105（線上預約收件匣、預約設定）
+// build 1009-108（預約設定月曆：綠底可預約、灰底不可預約、假日紅字）
 // 客戶管理 Service Worker（智在生活 Standard：與其他 App 同一套）
 // 每次改這支 sw.js 本身時，把版本號 +1，舊快取才會被清掉
 const CACHE_NAME = 'crm-cache-v2';
