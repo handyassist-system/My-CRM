@@ -750,6 +750,71 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
   background:#fff; border:1px solid #E3DED4; border-radius:16px;
   overflow:hidden; margin:0 0 14px; box-shadow:0 2px 10px rgba(46,46,51,.06);
 }
+/* ===== 線上預約（管理員專用）===== */
+#bq-entry{display:none;align-items:center;justify-content:space-between;background:#fff4e5;border:1px solid #f3d3a0;border-radius:14px;padding:12px 14px;margin:6px 0 14px;cursor:pointer}
+#bq-entry.on{display:flex}
+#bq-entry.zero{background:#f6f8fa;border-color:#e3e7ea}
+#bq-entry b{color:#7a4a00;font-size:15px}
+#bq-entry.zero b{color:#566573}
+#bq-entry .bq-sub{font-size:13px;color:#8a6d3b;margin-top:2px}
+#bq-entry.zero .bq-sub{color:#7f8c8d}
+#bq-entry .bq-n{background:#e74c3c;color:#fff;font-weight:800;min-width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+#bq-entry.zero .bq-n{display:none}
+.bq-dot{position:absolute;top:-2px;right:-6px;width:10px;height:10px;background:#e74c3c;border-radius:50%}
+#bq-page{display:none;position:fixed;inset:0;background:#faf7f1;z-index:900;overflow:auto;-webkit-overflow-scrolling:touch}
+#bq-page.on{display:block}
+#bq-page .bq-head{position:sticky;top:0;background:#2c3e50;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;z-index:2}
+#bq-page .bq-back{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:8px;padding:7px 12px;font-size:14px}
+#bq-page .bq-body{padding:14px 14px 90px;max-width:640px;margin:0 auto}
+.bq-card{background:#fff;border:1px solid #e3e7ea;border-radius:14px;padding:14px;margin-bottom:12px}
+.bq-card.old{background:#fffbea;border-color:#f1dc8b}
+.bq-card.rebook{background:#f3f4f5}
+.bq-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.bq-top b{font-size:15px;color:#2c3e50}
+.bq-tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.bq-new{background:#e3f4ea;color:#1f7a4d}.bq-oldc{background:#fdeccf;color:#a35b00}.bq-con{background:#e6eefa;color:#2f5d9a}.bq-reb{background:#e5e7e9;color:#566573}
+.bq-svc{font-size:15px;font-weight:700;color:#2c3e50}
+.bq-line{font-size:14px;color:#34495e;margin-top:4px}
+.bq-sm{font-size:13px;color:#7f8c8d;margin-top:2px}
+.bq-info{margin-top:8px;font-size:13px;color:#34495e;background:#f6f8fa;border-radius:10px;padding:8px 10px;line-height:1.7}
+.bq-warn{color:#a35b00}
+.bq-chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:#2c3e50}
+.bq-chk input{width:18px;height:18px}
+.bq-btns{display:flex;gap:8px;margin-top:12px}
+.bq-btns button{padding:10px;border-radius:10px;font-weight:700;font-size:14px;border:1px solid #bdc3c7;background:#fff;color:#34495e}
+.bq-btns .p{flex:1;border:0;background:#4A7A9B;color:#fff}
+.bq-btns .s{flex:1}
+.bq-btns .i{width:44px;font-size:16px;padding:10px 0}
+.bq-sec{font-size:13px;color:#7f8c8d;margin:14px 2px 8px;font-weight:700}
+.bq-empty{text-align:center;color:#95a5a6;padding:40px 0;font-size:14px}
+#bq-ov{display:none;position:fixed;inset:0;z-index:960;background:rgba(0,0,0,.45)}
+#bq-ov.on{display:block}
+#bq-ov .bq-sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:18px 16px 28px;max-width:640px;margin:0 auto}
+.bq-sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.bq-sh b{font-size:18px;color:#2c3e50}.bq-sh span{font-size:22px;color:#95a5a6;cursor:pointer;padding:0 4px}
+.bq-note{border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:12px;line-height:1.7}
+.bq-note.g{background:#e3f4ea;color:#1f7a4d}.bq-note.o{background:#fff4e5;color:#8a6d3b}.bq-note.r{background:#fdecea;color:#a93226}
+.bq-f{margin-bottom:12px}.bq-f label{display:block;font-size:13px;color:#7f8c8d;margin-bottom:4px}
+.bq-f input,.bq-f select{width:100%;box-sizing:border-box;border:1px solid #bdc3c7;border-radius:10px;padding:10px 12px;font-size:15px;background:#fff;color:#2c3e50}
+.bq-f .h{font-size:12px;color:#7f8c8d;margin-top:4px}
+.bq-orig{background:#f6f8fa;border-radius:10px;padding:10px 12px;font-size:13px;color:#34495e;line-height:1.8;margin-bottom:12px}
+.bq-orig b{color:#7f8c8d;font-weight:600}
+.bq-big{width:100%;padding:13px;border:0;border-radius:12px;background:#4A7A9B;color:#fff;font-weight:800;font-size:16px}
+.bq-big[disabled]{opacity:.55}
+.bq-msg{border:1px solid #d9dfe4;background:#f8f9fa;border-radius:12px;padding:12px 14px;font-size:15px;color:#2c3e50;line-height:1.8;white-space:pre-wrap}
+.bq-sw{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eef1f3}
+.bq-sw .t{font-size:15px;font-weight:700;color:#2c3e50}.bq-sw .d{font-size:12px;color:#7f8c8d;margin-top:2px}
+.bq-tg{width:46px;height:26px;border-radius:13px;background:#cfd6dc;position:relative;border:0;flex:none}
+.bq-tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.bq-tg.on{background:#4A7A9B}.bq-tg.on::after{left:23px}
+.bq-box{background:#fff;border:1px solid #e3e7ea;border-radius:14px;padding:4px 14px 10px;margin-bottom:14px}
+.bq-box .bq-bt{font-size:13px;color:#7f8c8d;padding:10px 0 2px;font-weight:700}
+.bq-day{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f3}
+.bq-day .x{color:#95a5a6;font-size:20px;padding:0 6px;cursor:pointer}
+.bq-day i{font-style:normal;font-size:12px;background:#fdeccf;color:#a35b00;padding:2px 8px;border-radius:999px;font-weight:700;margin-left:6px}
+.bq-add{width:100%;margin-top:10px;padding:11px;border:1px dashed #4A7A9B;border-radius:10px;background:#fff;color:#4A7A9B;font-weight:700;font-size:14px}
+.bq-pbtn{width:100%;padding:11px;border:0;border-radius:10px;background:#4A7A9B;color:#fff;font-weight:700;font-size:14px}
+
 </style>
 </head>
 <body>
@@ -2129,7 +2194,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-104';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-105';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -7550,6 +7615,512 @@ upgradeSheet.init({
 });
 </script>
 
+<script>
+/* ============ 線上預約（管理員專用）============
+   讀 booking_requests（只有管理員讀得到），確認後寫進原本的客戶與預約，並把時段標為已預約。
+   設定寫在 booking_public/config、booking_public/taken（預約頁公開讀取，所以不放任何個資）。 */
+(function () {
+  'use strict';
+  var REQ = 'booking_requests', PUB = 'booking_public';
+  var PERIODS = {
+    am: { label: '上午', times: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30'] },
+    pm: { label: '下午', times: ['13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'] },
+    eve: { label: '晚上', times: ['18:30', '19:00', '19:30', '20:00'] }
+  };
+  var PRICE = { trial: 800, single: 2000 };
+  var TYPE_LABEL = { trial: '體驗服務', single: '單次服務', contract: '合約服務' };
+  var WD = '日一二三四五六';
+  var S = { list: [], config: {}, taken: {}, loaded: false, busy: false, err: '', pageOn: false, cur: null };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmt(n) { return 'NT$' + Number(n || 0).toLocaleString('en-US'); }
+  function adminOn() { try { return typeof crmAdminUiOn === 'function' && crmAdminUiOn() && window.firebase && firebase.database; } catch (e) { return false; } }
+  function rdb(p) { return firebase.database().ref(p); }
+  function toast(m, ms) { try { showToast(m, ms); } catch (e) {} }
+
+  /* ---------- 日期與時段（規則與預約頁、後端一致）---------- */
+  function twToday() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }
+  function dow(ds) { var p = ds.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); }
+  function validYmd(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return false; var p = s.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2])); return d.getUTCFullYear() === p[0] && d.getUTCMonth() === p[1] - 1 && d.getUTCDate() === p[2]; }
+  function addDays(ds, n) { var p = ds.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10); }
+  function md(ds) { var p = ds.split('-'); return (+p[1]) + '/' + (+p[2]) + '（週' + WD[dow(ds)] + '）'; }
+  function isHol(ds, c) { c = c || {}; if (c.holidays && c.holidays[ds]) return true; if (c.workdays && c.workdays[ds]) return false; var w = dow(ds); return w === 0 || w === 6; }
+  function periodsFor(ds, c) { c = c || {}; var we = c.weekendDay !== false, ev = c.weekdayEvening !== false; if (isHol(ds, c)) return we ? ['am', 'pm'] : []; return ev ? ['eve'] : []; }
+  function periodOf(t) { for (var k in PERIODS) if (PERIODS[k].times.indexOf(t) >= 0) return k; return null; }
+  function endTime(t, h) { var p = String(t).split(':'), m = (+p[0]) * 60 + (+p[1]) + Math.round((parseFloat(h) || 0) * 60); return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function slotState(ds, per) {
+    var c = S.config || {};
+    if (!per) return '';
+    if (c.closed && c.closed[ds] && c.closed[ds][per]) return '這個時段已被你設為不開放';
+    if (S.taken && S.taken[ds + '_' + per]) return '這個時段已經有確認的預約';
+    return '';
+  }
+  function digits(p) { var d = String(p == null ? '' : p).replace(/[\s\-().]/g, ''); if (d.indexOf('+886') === 0) d = '0' + d.slice(4); else if (d.indexOf('886') === 0 && d.length >= 11) d = '0' + d.slice(3); return d; }
+
+  /* ---------- 讀取 ---------- */
+  function load() {
+    if (!adminOn() || S.busy) return Promise.resolve();
+    S.busy = true; var ver = S.ver || 0;
+    return Promise.all([rdb(REQ).once('value'), rdb(PUB + '/config').once('value'), rdb(PUB + '/taken').once('value')]).then(function (r) {
+      var o = r[0].val() || {};
+      S.list = Object.keys(o).map(function (k) { var x = o[k] || {}; x.no = x.no || k; return x; })
+        .filter(function (x) { return x.status === 'pending' || x.status === 'rebook'; });
+      if (ver !== (S.ver || 0)) { S.stale = true; return; }   // 讀的途中你剛好操作過，這份資料可能是舊的，丟掉重讀
+      S.config = r[1].val() || {}; S.taken = r[2].val() || {}; S.loaded = true; S.err = '';
+    }).catch(function () { S.err = '讀取失敗'; }).then(function () {
+      S.busy = false; renderEntry(); if (S.pageOn) renderList();
+      if (S.stale) { S.stale = false; return load(); }
+    });
+  }
+  function sorted() {
+    var p = S.list.filter(function (x) { return x.status === 'pending'; }), r = S.list.filter(function (x) { return x.status === 'rebook'; });
+    p.sort(function (a, b) { return (b.lineSent ? 1 : 0) - (a.lineSent ? 1 : 0) || (a.createdAt || 0) - (b.createdAt || 0); });
+    r.sort(function (a, b) { return (a.rebookAt || a.createdAt || 0) - (b.rebookAt || b.createdAt || 0); });
+    return { pending: p, rebook: r };
+  }
+  function find(no) { for (var i = 0; i < S.list.length; i++) if (S.list[i].no === no) return S.list[i]; return null; }
+
+  /* ---------- 比對客戶、算金額 ---------- */
+  function svcType() { var l = (store.data.serviceTypes || []); for (var i = 0; i < l.length; i++) if (/除塵蟎/.test(l[i].typeName || '')) return l[i]; return null; }
+  function analyze(r) {
+    var st = svcType(), a = { st: st, client: null, cands: [], contract: null, usable: null, isNew: true, single: 0, any: 0, warn: [], notes: [] };
+    if (!st) { a.noSt = true; return a; }
+    var ph = digits(r.phone), cl = (store.data.clients || []).filter(function (c) { return c.serviceTypeId === st.id; });
+    a.clients = cl;
+    a.client = cl.filter(function (c) { return digits(c.phone) === ph; })[0] || null;
+    if (!a.client) a.cands = cl.filter(function (c) { return c.clientName === r.name; });
+    if (a.client) {
+      (store.data.bookings || []).forEach(function (b) {
+        if (b.status === '已取消') return;
+        var c = store.bookingClient(b);
+        if (!c || c.id !== a.client.id) return;
+        a.any++; if (!b.contractId) a.single++;
+      });
+      a.contract = store.getLatestActiveContract(a.client.id);
+      if (a.contract) a.usable = contractHours(a.contract).usable;
+    }
+    a.isNew = !a.client || a.any === 0;
+    return a;
+  }
+  function calc(r, a, lineSent, firstOverride) {
+    var out = { base: 0, items: [], total: 0, firstUsed: false, lineUsed: false, trialOld: false };
+    if (r.type === 'contract') return out;
+    var rooms = +r.rooms || 1, cl = a.client || {};
+    var unit = PRICE[r.type];
+    if (r.type === 'trial' && !a.isNew) { unit = PRICE.single; out.trialOld = true; }
+    out.base = unit * rooms;
+    var tot = out.base;
+    var firstOk = r.type === 'single' && r.claims && r.claims.first === true && a.single === 0 && !cl.perkFirst;
+    if (firstOverride !== undefined) firstOk = firstOk && firstOverride;
+    if (firstOk) { tot -= 200; out.items.push('首次單次折 200'); out.firstUsed = true; }
+    var lineOk = (r.type === 'trial' || r.type === 'single') && a.isNew && !cl.perkLine && !out.trialOld && lineSent;
+    if (lineOk) { tot -= 100; out.items.push('新客 LINE 折 100'); out.lineUsed = true; }
+    out.total = Math.max(0, tot);
+    return out;
+  }
+  function warnings(r, a) {
+    var w = [];
+    if (a.noSt) { w.push('找不到名稱含「除塵蟎」的服務項目，請先到服務設定建立'); return w; }
+    var cl = a.client || {};
+    if (r.type === 'single' && r.claims && r.claims.first) {
+      if (a.single > 0) w.push('客人勾了「第一次單次」，但電話已有 ' + a.single + ' 筆單次紀錄，首次折 200 不適用');
+      else if (cl.perkFirst) w.push('客人勾了「第一次單次」，但已享用過首次折扣（' + cl.perkFirst + '），不適用');
+    }
+    if (r.type === 'trial' && !a.isNew) w.push('體驗服務限新客戶，這位已有 ' + a.any + ' 筆紀錄，金額改以單次價計算');
+    if (r.type === 'contract') {
+      if (!a.client) w.push('找不到這位客人的資料，請在確認畫面選擇客戶' + (a.cands.length ? '（有同名客戶：' + a.cands.map(function (c) { return c.clientName; }).join('、') + '）' : ''));
+      else if (!a.contract) w.push('找不到這位客人進行中的合約，請確認');
+      else if (a.usable < (+r.rooms || 1)) w.push('合約只剩 ' + a.usable + ' 小時，不足本次 ' + r.rooms + ' 小時');
+    }
+    var st = slotState(r.date, r.period || periodOf(r.time)); if (st) w.push(st);
+    var same = S.list.filter(function (x) { return x.no !== r.no && x.status === 'pending' && x.date === r.date && x.period === r.period; }).length;
+    if (same) w.push('同時段另有 ' + same + ' 筆申請');
+    return w;
+  }
+
+  /* ---------- 入口與紅點 ---------- */
+  function renderEntry() {
+    var on = adminOn(), pane = $('bookings'), nav = document.querySelector('.nav-btn[data-tab="bookings"] .ic');
+    var e = $('bq-entry');
+    if (!on || !pane) { if (e) e.classList.remove('on'); var d0 = $('bq-dot'); if (d0) d0.remove(); return; }
+    if (!e) {
+      e = document.createElement('div'); e.id = 'bq-entry'; e.onclick = function () { BQ.open(); };
+      var h = pane.querySelector('h2'); if (h) h.insertAdjacentElement('afterend', e); else pane.insertBefore(e, pane.firstChild);
+    }
+    var s = sorted(), n = s.pending.length, m = s.rebook.length;
+    e.className = 'on' + (n === 0 ? ' zero' : '');
+    e.innerHTML = '<div><b>📥 線上預約申請</b><div class="bq-sub">' + (S.err ? esc(S.err) + '，點一下重試' : (n ? n + ' 筆待確認' : '目前沒有待確認的預約') + (m ? '・' + m + ' 筆改約中' : '')) + '</div></div><span class="bq-n">' + n + '</span>';
+    if (nav) {
+      var dot = $('bq-dot'); nav.style.position = 'relative';
+      if (n > 0 && !dot) { dot = document.createElement('i'); dot.id = 'bq-dot'; dot.className = 'bq-dot'; nav.appendChild(dot); }
+      if (n === 0 && dot) dot.remove();
+    }
+  }
+
+  /* ---------- 清單頁 ---------- */
+  function ensurePage() {
+    if ($('bq-page')) return;
+    var p = document.createElement('div'); p.id = 'bq-page';
+    p.innerHTML = '<div class="bq-head"><button class="bq-back" onclick="BQ.close()">‹ 返回</button><b>線上預約申請</b></div><div class="bq-body" id="bq-list"></div>';
+    document.body.appendChild(p);
+    var o = document.createElement('div'); o.id = 'bq-ov'; o.innerHTML = '<div class="bq-sheet" id="bq-sheet"></div>';
+    o.addEventListener('click', function (e) { if (e.target === o) BQ.closeSheet(); });
+    document.body.appendChild(o);
+  }
+  function cardHtml(r, rebook) {
+    var a = analyze(r), w = warnings(r, a);
+    var tag, cls;
+    if (rebook) { tag = '改約中'; cls = 'bq-reb'; }
+    else if (r.type === 'contract') { tag = '合約客戶'; cls = 'bq-con'; }
+    else if (a.isNew) { tag = '新客戶'; cls = 'bq-new'; }
+    else { tag = '舊客戶'; cls = 'bq-oldc'; }
+    var late = !rebook && r.createdAt && (Date.now() - r.createdAt) > 86400000;
+    var info = [];
+    if (r.type === 'contract') {
+      if (a.contract) info.push('✔ 合約剩 ' + a.usable + ' 小時，本次扣 ' + (r.rooms || 1) + ' 小時');
+    } else {
+      info.push(a.isNew ? '✔ 電話比對：無舊紀錄（新客戶）' : '電話比對：已有 ' + a.any + ' 筆紀錄（' + esc(a.client.clientName) + '）');
+      var c = calc(r, a, !!r.lineSent);
+      info.push('預估 ' + fmt(c.base) + (c.items.length ? '，' + c.items.join('、') + ' → ' + fmt(c.total) : ''));
+      if (a.isNew && !r.lineSent && (r.type === 'trial' || r.type === 'single')) info.push('新客 LINE 折 100：客人傳 LINE 後勾選下方「LINE 已傳編號」才會折');
+    }
+    var when = md(r.date) + ' ' + esc(r.time) + '–' + endTime(r.time, r.rooms);
+    var h = '<div class="bq-card' + (late ? ' old' : '') + (rebook ? ' rebook' : '') + '"><div class="bq-top"><b>' + esc(r.no) + '</b><span class="bq-tag ' + cls + '">' + tag + '</span></div>' +
+      '<div class="bq-svc">' + TYPE_LABEL[r.type] + ' × ' + (r.rooms || 1) + ' 間</div>' +
+      '<div class="bq-line">' + (rebook ? '原預約 ' + when + '・已傳訊息詢問' : when) + '</div>' +
+      '<div class="bq-line">' + esc(r.name) + '　' + esc(r.phone) + '</div>' +
+      '<div class="bq-sm">' + (r.address ? esc(r.address) : (r.type === 'contract' ? '依合約地址' : '')) + '</div>' +
+      (r.notes ? '<div class="bq-sm">需求：' + esc(r.notes) + '</div>' : '') +
+      (r.picks && r.picks.length ? '<div class="bq-sm">任選：' + r.picks.map(esc).join('、') + '</div>' : '') +
+      ((info.length || w.length) ? '<div class="bq-info">' + info.map(esc).join('<br>') + (w.length ? (info.length ? '<br>' : '') + w.map(function (x) { return '<span class="bq-warn">⚠ ' + esc(x) + '</span>'; }).join('<br>') : '') + '</div>' : '') +
+      (rebook ? '' : '<label class="bq-chk"><input type="checkbox" ' + (r.lineSent ? 'checked' : '') + ' onchange="BQ.line(\'' + esc(r.no) + '\',this.checked)"> LINE 已傳編號</label>') +
+      '<div class="bq-btns">' +
+      (rebook ? '<button class="p" onclick="BQ.confirm(\'' + esc(r.no) + '\')">重新安排</button><button class="s" onclick="BQ.finish(\'' + esc(r.no) + '\')">結案</button>'
+        : '<button class="p" onclick="BQ.confirm(\'' + esc(r.no) + '\')">確認預約</button><button class="s" onclick="BQ.decline(\'' + esc(r.no) + '\')">無法安排</button>') +
+      '<a class="i" style="display:flex;align-items:center;justify-content:center;border:1px solid #bdc3c7;border-radius:10px;background:#fff;text-decoration:none;width:44px" href="tel:' + esc(digits(r.phone)) + '">📞</a>' +
+      '<a class="i" style="display:flex;align-items:center;justify-content:center;border:1px solid #bdc3c7;border-radius:10px;background:#fff;text-decoration:none;width:44px" href="sms:' + esc(digits(r.phone)) + '">💬</a>' +
+      '</div></div>';
+    return h;
+  }
+  function renderList() {
+    ensurePage(); var s = sorted(), b = $('bq-list'); if (!b) return;
+    var h = '<div class="bq-sm" style="margin:0 2px 12px;line-height:1.6">客人已傳 LINE 的排在最前面，超過 1 天未處理會標黃。處理完會自動消失。</div>';
+    if (S.err) h += '<div class="bq-note r">' + esc(S.err) + '，請確認網路後重新整理。</div>';
+    if (!s.pending.length && !s.rebook.length) h += '<div class="bq-empty">目前沒有待處理的預約申請</div>';
+    s.pending.forEach(function (r) { h += cardHtml(r, false); });
+    if (s.rebook.length) { h += '<div class="bq-sec">改約中（' + s.rebook.length + '）</div>'; s.rebook.forEach(function (r) { h += cardHtml(r, true); }); }
+    b.innerHTML = h;
+  }
+
+  /* ---------- 小工具：訊息、複製 ---------- */
+  function copyText(t) {
+    function fb() { try { var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; } }
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return fb(); });
+    return Promise.resolve(fb());
+  }
+  function smsHref(phone, msg) { return 'sms:' + digits(phone) + '?body=' + encodeURIComponent(msg); }
+  function sheet(html) { ensurePage(); $('bq-sheet').innerHTML = html; $('bq-ov').classList.add('on'); }
+  function opt(v, t, sel) { return '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(t) + '</option>'; }
+
+  /* ---------- 確認預約 ---------- */
+  function timeOptions(sel) {
+    var h = '';
+    ['am', 'pm', 'eve'].forEach(function (k) { h += '<optgroup label="' + PERIODS[k].label + '">' + PERIODS[k].times.map(function (t) { return opt(t, t, t === sel); }).join('') + '</optgroup>'; });
+    return h;
+  }
+  function staffNames() { var o = {}; (store.data.bookings || []).forEach(function (b) { if (b.staffName) o[b.staffName] = 1; }); return Object.keys(o); }
+  function origHtml(r) {
+    return '<div class="bq-orig"><b>客人原本填的</b><br>客戶姓名：' + esc(r.name) + '<br>聯絡電話：' + esc(r.phone) + '<br>預約日期：' + esc(r.date) + '<br>預約時間：' + esc(r.time) + '<br>服務時數：' + (r.rooms || 1) + ' 小時<br>服務地址：' + (r.address ? esc(r.address) : (r.type === 'contract' ? '依合約地址' : '—')) + '<br>備註（客人填的其他需求）：' + (r.notes ? esc(r.notes) : '無') + (r.picks && r.picks.length ? '<br>服務項目：' + r.picks.map(esc).join('、') : '') + '</div>';
+  }
+  function openConfirm(no) {
+    var r = find(no); if (!r) return;
+    var a = analyze(r); S.cur = { no: no, a: a };
+    if (a.noSt) { toast('請先到服務設定建立「除塵蟎」服務項目', 3500); return; }
+    var c = calc(r, a, !!r.lineSent), who;
+    var banner;
+    if (r.type === 'contract') banner = a.client ? '合約客戶「' + esc(a.client.clientName) + '」' + (a.contract ? '，合約剩 ' + a.usable + ' 小時' : '，找不到進行中的合約') : '找不到這位客人，請在下方選擇客戶';
+    else if (a.client) banner = (a.isNew ? '新客戶' : '舊客戶') + '，使用現有客戶資料「' + esc(a.client.clientName) + '」';
+    else banner = '新客戶，將建立客戶資料「' + esc(r.name) + '」';
+    var w = warnings(r, a);
+    var h = '<div class="bq-sh"><b>確認預約 ' + esc(no) + '</b><span onclick="BQ.closeSheet()">✕</span></div>' +
+      '<div class="bq-note g">' + banner + (c.items.length ? '<br>' + c.items.join('、') : '') + '</div>' +
+      (w.length ? '<div class="bq-note o">' + w.map(function (x) { return '⚠ ' + esc(x); }).join('<br>') + '</div>' : '') +
+      origHtml(r);
+    if (!a.client || r.type === 'contract' || a.cands.length) {
+      h += '<div class="bq-f"><label>客戶</label><select id="bq-cid">' + (r.type === 'contract' ? opt('', '請選擇客戶', !a.client) : opt('', '新建客戶「' + r.name + '」', !a.client)) +
+        (a.clients || []).map(function (cc) { return opt(cc.id, cc.clientName + '（' + cc.phone + '）', a.client && a.client.id === cc.id); }).join('') + '</select></div>';
+    }
+    h += '<div class="bq-f"><label>日期</label><input type="date" id="bq-date" value="' + esc(r.date) + '"></div>' +
+      '<div class="bq-f"><label>開始時間</label><select id="bq-time">' + timeOptions(r.time) + '</select><div class="h" id="bq-end"></div></div>' +
+      '<div class="bq-f"><label>服務時數（小時）</label><input type="number" id="bq-hours" step="0.5" min="0.5" value="' + (+r.rooms || 1) + '"></div>' +
+      '<div class="bq-f"><label>執行人員（選填）</label><input type="text" id="bq-staff" list="bq-staffs" placeholder="選填"><datalist id="bq-staffs">' + staffNames().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></div>';
+    if (r.type !== 'contract') h += '<div class="bq-f"><label>金額</label><input type="number" id="bq-amt" min="1" step="1" value="' + c.total + '"><div class="h">原價 ' + fmt(c.base) + (c.items.length ? '，' + c.items.join('、') : '') + (c.trialOld ? '，已改以單次價計算' : '') + '（可自行修改）</div></div>';
+    h += '<div class="bq-note o" id="bq-closenote"></div><button class="bq-big" id="bq-go" onclick="BQ.doConfirm()">確認預約</button>';
+    sheet(h);
+    $('bq-date').onchange = $('bq-time').onchange = $('bq-hours').oninput = updConfirm;
+    updConfirm();
+  }
+  function updConfirm() {
+    var ds = $('bq-date').value, t = $('bq-time').value, hh = $('bq-hours').value, per = periodOf(t);
+    $('bq-end').textContent = '預計 ' + t + '–' + endTime(t, hh);
+    var s = validYmd(ds) ? slotState(ds, per) : '';
+    $('bq-closenote').innerHTML = '按下確認後，' + (validYmd(ds) ? md(ds) : '') + ' ' + PERIODS[per].label + '時段會關閉，其他客人無法再預約。' + (s ? '<br>⚠ ' + esc(s) : '');
+  }
+  function buildMsg(r, bk, client, amt) {
+    var addr = bk.address || (client && client.address) || '';
+    var L = [r.name + '您好，已為您安排好除塵蟎服務：', '日期：' + md(bk.bookingDate).replace(/（.*）/, function (m) { return m; }), '時間：' + bk.bookingTime + ' 開始，預計約 ' + bk.serviceHours + ' 小時'];
+    if (addr) L.push('地址：' + addr);
+    L.push(r.type === 'contract' ? '本次扣合約 ' + bk.serviceHours + ' 小時，無需另外付費' : '費用：' + fmt(amt) + '，服務當日現金付款');
+    L.push('如需調整，請隨時告訴我們，謝謝您。');
+    return L.join('\n');
+  }
+  async function doConfirm() {
+    var r = find(S.cur && S.cur.no); if (!r || S.working) return;
+    var a = analyze(r), ds = $('bq-date').value, t = $('bq-time').value, hrs = parseFloat($('bq-hours').value), staff = ($('bq-staff').value || '').trim();
+    if (!validYmd(ds)) { toast('請選擇日期'); return; }
+    if (!(hrs > 0)) { toast('請填寫服務時數'); return; }
+    var per = periodOf(t);
+    var amt = 0;
+    if (r.type !== 'contract') { amt = parseInt($('bq-amt').value, 10); if (!(amt > 0)) { toast('請填寫金額'); return; } }
+    if (!(store._firebaseReady) || store._syncConflict) { toast('目前無法同步到雲端，請連上網路後再試', 3500); return; }
+    // 客戶
+    var cidEl = $('bq-cid'), cid = cidEl ? cidEl.value : (a.client ? a.client.id : ''), client = cid ? store.getClient(cid) : (cidEl ? null : a.client);
+    var existing = (store.data.bookings || []).filter(function (b) { return b.requestNo === r.no; })[0];
+    var contract = null;
+    if (r.type === 'contract') {
+      if (!client) { toast('請先選擇客戶'); return; }
+      contract = store.getLatestActiveContract(client.id);
+      if (!contract) { toast('這位客人沒有進行中的合約'); return; }
+      if (!existing && hrs > contractHours(contract).usable) { toast('合約只剩 ' + contractHours(contract).usable + ' 小時，不足本次 ' + hrs + ' 小時', 4000); return; }
+    }
+    var dup = findBookingConflict({ bookingId: null, date: ds, time: t, hours: hrs, staffName: staff });
+    if (dup && !existing) { var ok = await confirmDialog({ message: dup, okText: '仍要排定', accent: '#4A7A9B' }); if (!ok) return; }
+    S.working = true; var btn = $('bq-go'); if (btn) { btn.disabled = true; btn.textContent = '處理中…'; }
+    try {
+      var c = calc(r, a, !!r.lineSent, r.type === 'single' && client && client !== a.client ? false : undefined);
+      var bk = existing;
+      if (!existing) {
+        if (!client) {
+          if (!crmCanAddClient()) { crmShowQuotaSheet(); throw new Error('quota'); }
+          client = store.addClient({ serviceTypeId: store.data.selectedServiceType === a.st.id ? a.st.id : a.st.id, clientName: r.name, phone: r.phone, clientSource: '自接', homeType: '', address: r.address || '', lineOfficial: !!r.lineSent, notes: r.notes || '', serviceStatus: '服務中' });
+          try { crmBumpClients(); crmApplyPlan(); } catch (e) {}
+        } else if (r.lineSent && !client.lineOfficial) { client.lineOfficial = true; }
+        var perkDate = twToday();
+        if (c.firstUsed) client.perkFirst = perkDate;
+        if (c.lineUsed) client.perkLine = perkDate;
+        bk = { contractId: contract ? contract.id : '', clientId: client.id, bookingDate: ds, bookingTime: t, homeType: client.homeType || '', address: (r.address || '').trim() || client.address || '', serviceHours: hrs, staffName: staff, status: '未開始', requestNo: r.no, source: '線上預約' };
+        if (r.type !== 'contract') { bk.amount = amt; if (r.picks && r.picks.length) bk.serviceItem = r.picks.join('、'); }
+        var warnBefore = store._lastSaveWarn;
+        store.addBooking(bk);
+        if (staff) { try { rememberStaff(staff); } catch (e) {} }
+        store.save();
+        try { await store._saveChain; } catch (e) {}
+        if (store._syncConflict || store._lastSaveWarn !== warnBefore) throw new Error('save');
+      }
+      if (per) { await rdb(PUB + '/taken/' + ds + '_' + per).set(true); S.taken[ds + '_' + per] = true; }
+      S.ver = (S.ver || 0) + 1;
+      await rdb(REQ + '/' + r.no).remove();
+      S.list = S.list.filter(function (x) { return x.no !== r.no; });
+      try { updateAllTabs(); } catch (e) {}
+      renderEntry(); renderList();
+      var msg = buildMsg(r, bk, client, amt);
+      sheet('<div class="bq-sh"><b>✅ 已確認 ' + esc(r.no) + '</b><span onclick="BQ.closeSheet()">✕</span></div>' +
+        '<div class="bq-sm" style="line-height:1.7;margin-bottom:12px">已建立' + (existing ? '' : '預約') + '，' + md(ds) + ' ' + PERIODS[per].label + '時段已關閉。<br>請複製下面訊息，傳給客人：</div><div class="bq-msg" id="bq-msgtxt">' + esc(msg) + '</div>' +
+        '<div class="bq-btns"><button class="p" onclick="BQ.copy()">📋 複製訊息</button><a class="s" style="display:flex;align-items:center;justify-content:center;border:1px solid #bdc3c7;border-radius:10px;text-decoration:none;color:#34495e;font-weight:700;font-size:14px" href="' + esc(smsHref(r.phone, msg)) + '">💬 傳簡訊</a></div>');
+    } catch (e) {
+      if (e && e.message === 'quota') { /* 已提示 */ }
+      else toast('尚未完成（' + (e && e.message === 'save' ? '資料沒有存到雲端' : '網路或權限問題') + '），請檢查網路後再按一次「確認預約」，不會重複建立', 5000);
+      var b2 = $('bq-go'); if (b2) { b2.disabled = false; b2.textContent = '確認預約'; }
+    }
+    S.working = false;
+  }
+
+  /* ---------- 無法安排／改約中／結案 ---------- */
+  function openDecline(no) {
+    var r = find(no); if (!r) return;
+    S.cur = { no: no };
+    var msg = r.name + '您好，很抱歉，您預約的 ' + md(r.date).replace(/（.*）/, function (m) { return m; }) + ' ' + r.time + ' 時段目前無法安排。\n方便請您提供 2～3 個可以的日期與時間嗎？我們會盡快為您安排，謝謝您。';
+    sheet('<div class="bq-sh"><b>無法安排 ' + esc(no) + '</b><span onclick="BQ.closeSheet()">✕</span></div><div class="bq-sm" style="line-height:1.7;margin-bottom:12px">' + esc(r.name) + '　' + md(r.date) + ' ' + esc(r.time) + '<br>請複製下面訊息，傳給客人詢問改約：</div><div class="bq-msg" id="bq-msgtxt">' + esc(msg) + '</div>' +
+      '<div class="bq-btns"><button class="p" onclick="BQ.markRebook()">📋 複製並標為改約中</button><a class="s" style="display:flex;align-items:center;justify-content:center;border:1px solid #bdc3c7;border-radius:10px;text-decoration:none;color:#34495e;font-weight:700;font-size:14px" href="' + esc(smsHref(r.phone, msg)) + '">💬 傳簡訊</a></div>');
+  }
+  async function markRebook() {
+    var r = find(S.cur && S.cur.no); if (!r) return;
+    var txt = $('bq-msgtxt').textContent;
+    await copyText(txt);
+    try {
+      var up = { status: 'rebook', rebookAt: Date.now(), expireAt: Date.now() + 7 * 86400000 };
+      S.ver = (S.ver || 0) + 1;
+      await rdb(REQ + '/' + r.no).update(up);
+      r.status = 'rebook'; r.rebookAt = up.rebookAt; r.expireAt = up.expireAt;
+      toast('已複製，這筆標為改約中');
+      BQ.closeSheet(); renderEntry(); renderList();
+    } catch (e) { toast('訊息已複製，但狀態沒有更新成功，請檢查網路後再按一次', 4500); }
+  }
+  async function finish(no) {
+    var r = find(no); if (!r) return;
+    var ok = await confirmDialog({ message: '結案「' + r.name + '」（' + r.no + '）？\n結案後這筆會從清單移除。', okText: '結案', accent: '#4A7A9B' });
+    if (!ok) return;
+    S.ver = (S.ver || 0) + 1;
+    try { await rdb(REQ + '/' + no).remove(); S.list = S.list.filter(function (x) { return x.no !== no; }); renderEntry(); renderList(); toast('已結案'); }
+    catch (e) { toast('結案失敗，請檢查網路後再試', 3500); }
+  }
+  async function setLine(no, v) {
+    var r = find(no); if (!r) return;
+    S.ver = (S.ver || 0) + 1;
+    try { await rdb(REQ + '/' + no + '/lineSent').set(!!v); r.lineSent = !!v; renderList(); }
+    catch (e) { toast('沒有存到，請檢查網路後再勾一次', 3000); renderList(); }
+  }
+
+  /* ---------- 預約設定頁 ---------- */
+  function setPageHtml() {
+    return '<div class="setpg-head"><button type="button" class="setpg-back" onclick="closeSetPage()">‹ 返回</button><span class="setpg-title">預約設定</span></div><div id="bq-set-body" style="padding:6px 2px"></div>';
+  }
+  function closedList() {
+    var c = (S.config && S.config.closed) || {}, today = twToday(), out = [];
+    Object.keys(c).sort().forEach(function (d) { if (d < today) return; var o = c[d] || {}, ks = ['am', 'pm', 'eve'].filter(function (k) { return o[k]; }); if (ks.length) out.push({ d: d, ks: ks }); });
+    return out;
+  }
+  function renderSettings() {
+    var body = $('bq-set-body'); if (!body) return;
+    var c = S.config || {}, we = c.weekendDay !== false, ev = c.weekdayEvening !== false, cl = closedList();
+    var hy = {}; Object.keys(c.holidays || {}).forEach(function (d) { hy[d.slice(0, 4)] = (hy[d.slice(0, 4)] || 0) + 1; });
+    var wy = {}; Object.keys(c.workdays || {}).forEach(function (d) { wy[d.slice(0, 4)] = (wy[d.slice(0, 4)] || 0) + 1; });
+    var years = Object.keys(hy).concat(Object.keys(wy)).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
+    var h = '<div class="bq-sm" style="margin:0 2px 12px;line-height:1.6">這裡設定的，客人在預約頁會立刻看到。</div>' +
+      '<div class="bq-box"><div class="bq-bt">開放的時段</div>' +
+      '<div class="bq-sw"><div><div class="t">假日白天</div><div class="d">週六日、國定假日　上午＋下午</div></div><button class="bq-tg ' + (we ? 'on' : '') + '" onclick="BQ.toggle(\'weekendDay\',' + (we ? 'false' : 'true') + ')"></button></div>' +
+      '<div class="bq-sw"><div><div class="t">平日晚上</div><div class="d">週一至週五　18:30–20:00</div></div><button class="bq-tg ' + (ev ? 'on' : '') + '" onclick="BQ.toggle(\'weekdayEvening\',' + (ev ? 'false' : 'true') + ')"></button></div></div>' +
+      '<div class="bq-box"><div class="bq-bt">不開放的日期</div>' +
+      (cl.length ? cl.map(function (x) { return '<div class="bq-day"><div><b style="font-size:15px;color:#2c3e50">' + md(x.d) + '</b>' + (x.ks.length === 3 ? '<i>整天</i>' : x.ks.map(function (k) { return '<i>僅' + PERIODS[k].label + '</i>'; }).join('')) + '</div><span class="x" onclick="BQ.delClosed(\'' + x.d + '\')">✕</span></div>'; }).join('') : '<div class="bq-sm" style="padding:10px 0">目前沒有不開放的日期</div>') +
+      '<div id="bq-addbox" style="display:none;margin-top:10px"><div class="bq-f"><label>起始日期</label><input type="date" id="bq-c1"></div><div class="bq-f"><label>結束日期（只休一天可不填）</label><input type="date" id="bq-c2"></div><div class="bq-f"><label>不開放的時段</label><select id="bq-cp"><option value="all">整天</option><option value="am">僅上午</option><option value="pm">僅下午</option><option value="eve">僅晚上</option></select></div><button class="bq-pbtn" onclick="BQ.addClosed()">加入</button></div>' +
+      '<button class="bq-add" id="bq-addbtn" onclick="document.getElementById(\'bq-addbox\').style.display=\'block\';this.style.display=\'none\'">＋ 新增不開放日期</button></div>' +
+      '<div class="bq-box"><div class="bq-bt">國定假日與補班日</div><div style="font-size:14px;color:#2c3e50;margin:8px 0;line-height:1.7">' +
+      (years.length ? years.map(function (y) { return y + ' 年：國定假日 <b>' + (hy[y] || 0) + '</b> 天、補班日 <b>' + (wy[y] || 0) + '</b> 天'; }).join('<br>') : '尚未匯入') +
+      '<br><span style="font-size:12px;color:#7f8c8d">國定假日當作假日，開放白天時段；補班日當作平日。</span></div><button class="bq-pbtn" id="bq-impbtn" onclick="BQ.importHol()">匯入國定假日（今年與明年）</button></div>';
+    body.innerHTML = h;
+  }
+  async function openSettings() {
+    var pg = $('setpg-booking'); if (!pg) return;
+    openSetPage('booking');
+    if (!S.loaded) await load();
+    await cleanPast(); renderSettings();
+  }
+  async function cleanPast() {
+    if (!adminOn()) return;
+    var c = (S.config && S.config.closed) || {}, today = twToday(), ups = {};
+    Object.keys(c).forEach(function (d) { if (d < today) ups[d] = null; });
+    if (!Object.keys(ups).length) return;
+    try { await rdb(PUB + '/config/closed').update(ups); Object.keys(ups).forEach(function (d) { delete S.config.closed[d]; }); } catch (e) {}
+  }
+  async function toggle(k, v) {
+    try { var o = {}; o[k] = v; await rdb(PUB + '/config').update(o); S.config = S.config || {}; S.config[k] = v; renderSettings(); }
+    catch (e) { toast('沒有存到，請檢查網路後再試', 3000); }
+  }
+  async function addClosed() {
+    var d1 = $('bq-c1').value, d2 = $('bq-c2').value || d1, per = $('bq-cp').value;
+    if (!validYmd(d1) || !validYmd(d2)) { toast('請選擇日期'); return; }
+    if (d2 < d1) { toast('結束日期不能早於起始日期'); return; }
+    var today = twToday(); if (d2 < today) { toast('日期已經過了'); return; }
+    var n = 0, d = d1, ups = {};
+    while (d <= d2 && n < 120) {
+      if (d >= today) { var o = (S.config.closed && S.config.closed[d]) ? JSON.parse(JSON.stringify(S.config.closed[d])) : {}; (per === 'all' ? ['am', 'pm', 'eve'] : [per]).forEach(function (k) { o[k] = true; }); ups[d] = o; }
+      d = addDays(d, 1); n++;
+    }
+    try {
+      await rdb(PUB + '/config/closed').update(ups);
+      S.config.closed = S.config.closed || {}; Object.keys(ups).forEach(function (k) { S.config.closed[k] = ups[k]; });
+      toast('已加入 ' + Object.keys(ups).length + ' 天'); renderSettings();
+    } catch (e) { toast('沒有存到，請檢查網路後再試', 3000); }
+  }
+  async function delClosed(d) {
+    var ok = await confirmDialog({ message: '把 ' + md(d) + ' 恢復為開放預約？', okText: '恢復開放', accent: '#4A7A9B' }); if (!ok) return;
+    try { await rdb(PUB + '/config/closed/' + d).remove(); if (S.config.closed) delete S.config.closed[d]; renderSettings(); }
+    catch (e) { toast('沒有存到，請檢查網路後再試', 3000); }
+  }
+  /* 國定假日資料：兩個公開來源任一個抓得到就用；格式不同也盡量讀 */
+  var HOL_SRC = ['https://cdn.jsdelivr.net/gh/ruyut/TaiwanCalendar/data/{Y}.json', 'https://cdn.jsdelivr.net/gh/imsyuan/taiwan-holidays/data/{Y}.json'];
+  function parseHol(arr, year) {
+    var hol = {}, wk = {};
+    if (!Array.isArray(arr)) return null;
+    arr.forEach(function (x) {
+      if (!x) return;
+      var raw = String(x.date || x.Date || ''), d = raw.replace(/\D/g, '');
+      if (d.length !== 8) return;
+      var ds = d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8);
+      if (ds.slice(0, 4) !== String(year) || !validYmd(ds)) return;
+      var isH = x.isHoliday === true || x.is_holiday === true || x.holiday === true || x.isHoliday === 'true';
+      var desc = String(x.description || x.name || x.desc || '').trim(), w = dow(ds);
+      if (isH && (desc || (w !== 0 && w !== 6))) hol[ds] = desc || '假日';
+      else if (!isH && (w === 0 || w === 6)) wk[ds] = true;
+    });
+    return { hol: hol, wk: wk };
+  }
+  async function fetchYear(y) {
+    for (var i = 0; i < HOL_SRC.length; i++) {
+      try {
+        var res = await fetch(HOL_SRC[i].replace('{Y}', y), { cache: 'no-store' });
+        if (!res.ok) continue;
+        var p = parseHol(await res.json(), y);
+        if (p && Object.keys(p.hol).length > 0) return p;
+      } catch (e) {}
+    }
+    return null;
+  }
+  async function importHol() {
+    var btn = $('bq-impbtn'); if (btn) { btn.disabled = true; btn.textContent = '匯入中…'; }
+    var y0 = +twToday().slice(0, 4), got = [], miss = [];
+    for (var y = y0; y <= y0 + 1; y++) { var p = await fetchYear(y); if (p) got.push({ y: y, p: p }); else miss.push(y); }
+    if (!got.length) { toast('目前抓不到國定假日資料，請稍後再試，或用「新增不開放日期」手動設定', 5000); if (btn) { btn.disabled = false; btn.textContent = '匯入國定假日（今年與明年）'; } return; }
+    try {
+      var hol = JSON.parse(JSON.stringify((S.config && S.config.holidays) || {})), wk = JSON.parse(JSON.stringify((S.config && S.config.workdays) || {}));
+      got.forEach(function (g) {
+        Object.keys(hol).forEach(function (d) { if (d.slice(0, 4) === String(g.y)) delete hol[d]; });
+        Object.keys(wk).forEach(function (d) { if (d.slice(0, 4) === String(g.y)) delete wk[d]; });
+        Object.keys(g.p.hol).forEach(function (d) { hol[d] = g.p.hol[d]; });
+        Object.keys(g.p.wk).forEach(function (d) { wk[d] = true; });
+      });
+      await rdb(PUB + '/config').update({ holidays: Object.keys(hol).length ? hol : null, workdays: Object.keys(wk).length ? wk : null });
+      S.config.holidays = hol; S.config.workdays = wk;
+      toast('已匯入 ' + got.map(function (g) { return g.y; }).join('、') + ' 年' + (miss.length ? '（' + miss.join('、') + ' 年抓不到）' : ''), 4000);
+    } catch (e) { toast('沒有存到，請檢查網路後再試', 3500); }
+    renderSettings();
+  }
+
+  /* ---------- 對外 ---------- */
+  var BQ = window.BQ = {
+    open: function () { ensurePage(); S.pageOn = true; $('bq-page').classList.add('on'); renderList(); load(); },
+    close: function () { S.pageOn = false; var p = $('bq-page'); if (p) p.classList.remove('on'); BQ.closeSheet(); renderEntry(); },
+    closeSheet: function () { var o = $('bq-ov'); if (o) o.classList.remove('on'); },
+    refresh: load, confirm: openConfirm, doConfirm: doConfirm, decline: openDecline, markRebook: markRebook, finish: finish, line: setLine,
+    copy: function () { copyText($('bq-msgtxt').textContent).then(function (ok) { toast(ok ? '已複製' : '複製失敗，請長按文字手動複製', 2500); }); },
+    openSettings: openSettings, toggle: toggle, addClosed: addClosed, delClosed: delClosed, importHol: importHol,
+    _S: S, _analyze: analyze, _calc: calc, _parseHol: parseHol, _warn: warnings
+  };
+
+  /* ---------- 啟動：設定頁面、入口、定時讀取 ---------- */
+  function boot() {
+    var menu = $('set-admin-card');
+    if (menu && !$('set-admin-booking')) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'set-row'; b.id = 'set-admin-booking'; b.setAttribute('onclick', 'BQ.openSettings()');
+      b.innerHTML = '<span class="set-ico">📅</span><span class="set-name">預約設定</span><span class="set-val"></span><span class="set-arrow">›</span>';
+      menu.appendChild(b);
+    }
+    if (!$('setpg-booking')) {
+      var host = $('setpg-basic') ? $('setpg-basic').parentNode : null;
+      if (host) { var pg = document.createElement('div'); pg.className = 'setpg'; pg.id = 'setpg-booking'; pg.innerHTML = setPageHtml(); host.appendChild(pg); }
+    }
+    renderEntry();
+    setInterval(function () { if (adminOn() && navigator.onLine !== false && !S.working) load(); }, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && adminOn()) load(); });
+    var nb = document.querySelector('.nav-btn[data-tab="bookings"]'); if (nb) nb.addEventListener('click', function () { renderEntry(); load(); });
+    var tries = 0, t = setInterval(function () { tries++; if (adminOn()) { load(); clearInterval(t); } if (tries > 40) clearInterval(t); }, 1500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+</script>
     <!-- Toast 提示 -->
     <div id="toast" style="display:none;position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(45,50,56,.94);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;line-height:1.5;z-index:9999;pointer-events:none;max-width:86vw;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.18);"></div>
 

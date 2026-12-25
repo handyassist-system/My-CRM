@@ -1,4 +1,4 @@
-// build 1009-104（登入安全：換帳號重新載入、試用檢查失敗請重試、管理員換新憑證）
+// build 1009-105（線上預約收件匣、預約設定）
 // 客戶管理 Service Worker（智在生活 Standard：與其他 App 同一套）
 // 每次改這支 sw.js 本身時，把版本號 +1，舊快取才會被清掉
 const CACHE_NAME = 'crm-cache-v2';
