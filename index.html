@@ -852,6 +852,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
 .bq-cd.off{background:#d9dde3}.bq-cd.off b{color:#6b7280}
 .bq-cd.past{background:none}.bq-cd.past b{color:#c3c8cf}
 .bq-cd.rd b{color:#c0392b!important}.bq-cd.rd.off b{color:#d98a80!important}.bq-cd.rd.past b{color:#e5b5ae!important}
+.bq-dec{margin-top:16px;background:#f3f4f5;border-radius:10px;padding:10px 12px}.bq-dec summary{font-weight:700;font-size:14px;color:#566573;cursor:pointer}.bq-drow{font-size:13px;color:#566573;line-height:1.7;padding:8px 0;border-top:1px solid #e1e4e7;margin-top:8px}
 
 </style>
 </head>
@@ -2232,7 +2233,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-108';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-110';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -7709,8 +7710,9 @@ upgradeSheet.init({
     S.busy = true; var ver = S.ver || 0;
     return Promise.all([rdb(REQ).once('value'), rdb(PUB + '/config').once('value'), rdb(PUB + '/taken').once('value')]).then(function (r) {
       var o = r[0].val() || {};
-      S.list = Object.keys(o).map(function (k) { var x = o[k] || {}; x.no = x.no || k; return x; })
-        .filter(function (x) { return x.status === 'pending' || x.status === 'rebook'; });
+      var all = Object.keys(o).map(function (k) { var x = o[k] || {}; x.no = x.no || k; return x; });
+      S.list = all.filter(function (x) { return x.status === 'pending'; });
+      S.declined = all.filter(function (x) { return x.status === 'declined'; });
       if (ver !== (S.ver || 0)) { S.stale = true; return; }   // 讀的途中你剛好操作過，這份資料可能是舊的，丟掉重讀
       S.config = r[1].val() || {}; S.taken = r[2].val() || {}; S.loaded = true; S.err = '';
     }).catch(function () { S.err = '讀取失敗'; }).then(function () {
@@ -7719,10 +7721,10 @@ upgradeSheet.init({
     });
   }
   function sorted() {
-    var p = S.list.filter(function (x) { return x.status === 'pending'; }), r = S.list.filter(function (x) { return x.status === 'rebook'; });
+    var p = S.list.filter(function (x) { return x.status === 'pending'; }), r = (S.declined || []).slice();
     p.sort(function (a, b) { return (b.lineSent ? 1 : 0) - (a.lineSent ? 1 : 0) || (a.createdAt || 0) - (b.createdAt || 0); });
-    r.sort(function (a, b) { return (a.rebookAt || a.createdAt || 0) - (b.rebookAt || b.createdAt || 0); });
-    return { pending: p, rebook: r };
+    r.sort(function (a, b) { return (b.declinedAt || 0) - (a.declinedAt || 0); });
+    return { pending: p, declined: r };
   }
   function find(no) { for (var i = 0; i < S.list.length; i++) if (S.list[i].no === no) return S.list[i]; return null; }
 
@@ -7794,9 +7796,9 @@ upgradeSheet.init({
       e = document.createElement('div'); e.id = 'bq-entry'; e.onclick = function () { BQ.open(); };
       var h = pane.querySelector('h2'); if (h) h.insertAdjacentElement('afterend', e); else pane.insertBefore(e, pane.firstChild);
     }
-    var s = sorted(), n = s.pending.length, m = s.rebook.length; try { renderTmr(); } catch (e3) {}
+    var s = sorted(), n = s.pending.length; try { renderTmr(); } catch (e3) {}
     e.className = 'on' + (n === 0 ? ' zero' : '');
-    e.innerHTML = '<div><b>📥 線上預約申請</b><div class="bq-sub">' + (S.err ? esc(S.err) + '，點一下重試' : (n ? n + ' 筆待確認' : '目前沒有待確認的預約') + (m ? '・' + m + ' 筆改約中' : '')) + '</div></div><span class="bq-n">' + n + '</span>';
+    e.innerHTML = '<div><b>📥 線上預約申請</b><div class="bq-sub">' + (S.err ? esc(S.err) + '，點一下重試' : (n ? n + ' 筆待確認' : '目前沒有待確認的預約')) + '</div></div><span class="bq-n">' + n + '</span>';
     if (nav) {
       var dot = $('bq-dot'); nav.style.position = 'relative';
       if (n > 0 && !dot) { dot = document.createElement('i'); dot.id = 'bq-dot'; dot.className = 'bq-dot'; nav.appendChild(dot); }
@@ -7814,14 +7816,13 @@ upgradeSheet.init({
     o.addEventListener('click', function (e) { if (e.target === o) BQ.closeSheet(); });
     document.body.appendChild(o);
   }
-  function cardHtml(r, rebook) {
+  function cardHtml(r) {
     var a = analyze(r), w = warnings(r, a);
     var tag, cls;
-    if (rebook) { tag = '改約中'; cls = 'bq-reb'; }
-    else if (r.type === 'contract') { tag = '合約客戶'; cls = 'bq-con'; }
+    if (r.type === 'contract') { tag = '合約客戶'; cls = 'bq-con'; }
     else if (a.isNew) { tag = '新客戶'; cls = 'bq-new'; }
     else { tag = '舊客戶'; cls = 'bq-oldc'; }
-    var late = !rebook && r.createdAt && (Date.now() - r.createdAt) > 86400000;
+    var late = r.createdAt && (Date.now() - r.createdAt) > 86400000;
     var info = [];
     if (r.type === 'contract') {
       if (a.contract) info.push('✔ 合約剩 ' + a.usable + ' 小時，本次扣 ' + (r.rooms || 1) + ' 小時');
@@ -7832,18 +7833,17 @@ upgradeSheet.init({
       if (a.isNew && !r.lineSent && (r.type === 'trial' || r.type === 'single')) info.push('新客 LINE 折 ' + priceNow().line + '：客人傳 LINE 後勾選下方「LINE 已傳編號」才會折');
     }
     var when = md(r.date) + ' ' + esc(r.time) + '–' + endTime(r.time, r.rooms);
-    var h = '<div class="bq-card' + (late ? ' old' : '') + (rebook ? ' rebook' : '') + '"><div class="bq-top"><b>' + esc(r.no) + '</b><span class="bq-tag ' + cls + '">' + tag + '</span></div>' +
+    var h = '<div class="bq-card' + (late ? ' old' : '') + '"><div class="bq-top"><b>' + esc(r.no) + '</b><span class="bq-tag ' + cls + '">' + tag + '</span></div>' +
       '<div class="bq-svc">' + TYPE_LABEL[r.type] + ' × ' + (r.rooms || 1) + ' 間</div>' +
-      '<div class="bq-line">' + (rebook ? '原預約 ' + when + '・已傳訊息詢問' : when) + '</div>' +
+      '<div class="bq-line">' + when + '</div>' +
       '<div class="bq-line">' + esc(r.name) + '　' + esc(r.phone) + '</div>' +
       '<div class="bq-sm">' + (r.address ? esc(r.address) : (r.type === 'contract' ? '依合約地址' : '')) + '</div>' +
       (r.notes ? '<div class="bq-sm">需求：' + esc(r.notes) + '</div>' : '') +
       (r.picks && r.picks.length ? '<div class="bq-sm">任選：' + r.picks.map(esc).join('、') + '</div>' : '') +
       ((info.length || w.length) ? '<div class="bq-info">' + info.map(esc).join('<br>') + (w.length ? (info.length ? '<br>' : '') + w.map(function (x) { return '<span class="bq-warn">⚠ ' + esc(x) + '</span>'; }).join('<br>') : '') + '</div>' : '') +
-      (rebook ? '' : '<label class="bq-chk"><input type="checkbox" ' + (r.lineSent ? 'checked' : '') + ' onchange="BQ.line(\'' + esc(r.no) + '\',this.checked)"> LINE 已傳編號</label>') +
+      '<label class="bq-chk"><input type="checkbox" ' + (r.lineSent ? 'checked' : '') + ' onchange="BQ.line(\'' + esc(r.no) + '\',this.checked)"> LINE 已傳編號</label>' +
       '<div class="bq-btns">' +
-      (rebook ? '<button class="p" onclick="BQ.confirm(\'' + esc(r.no) + '\')">重新安排</button><button class="s" onclick="BQ.finish(\'' + esc(r.no) + '\')">結案</button>'
-        : '<button class="p" onclick="BQ.confirm(\'' + esc(r.no) + '\')">確認預約</button><button class="s" onclick="BQ.decline(\'' + esc(r.no) + '\')">無法安排</button>') +
+      '<button class="p" onclick="BQ.confirm(\'' + esc(r.no) + '\')">確認預約</button><button class="s" onclick="BQ.decline(\'' + esc(r.no) + '\')">無法安排</button>' +
       '<a class="i" style="display:flex;align-items:center;justify-content:center;border:1px solid #bdc3c7;border-radius:10px;background:#fff;text-decoration:none;width:44px" href="tel:' + esc(digits(r.phone)) + '">📞</a>' +
       '<a class="i" style="display:flex;align-items:center;justify-content:center;border:1px solid #bdc3c7;border-radius:10px;background:#fff;text-decoration:none;width:44px" href="sms:' + esc(digits(r.phone)) + '">💬</a>' +
       '</div></div>';
@@ -7853,9 +7853,16 @@ upgradeSheet.init({
     ensurePage(); var s = sorted(), b = $('bq-list'); if (!b) return;
     var h = '<div class="bq-sm" style="margin:0 2px 12px;line-height:1.6">客人已傳 LINE 的排在最前面，超過 1 天未處理會標黃。處理完會自動消失。</div>';
     if (S.err) h += '<div class="bq-note r">' + esc(S.err) + '，請確認網路後重新整理。</div>';
-    if (!s.pending.length && !s.rebook.length) h += '<div class="bq-empty">目前沒有待處理的預約申請</div>';
-    s.pending.forEach(function (r) { h += cardHtml(r, false); });
-    if (s.rebook.length) { h += '<div class="bq-sec">改約中（' + s.rebook.length + '）</div>'; s.rebook.forEach(function (r) { h += cardHtml(r, true); }); }
+    if (!s.pending.length) h += '<div class="bq-empty">目前沒有待處理的預約申請</div>';
+    s.pending.forEach(function (r) { h += cardHtml(r); });
+    if (s.declined.length) {
+      h += '<details class="bq-dec"><summary>無法安排紀錄（' + s.declined.length + '）</summary>';
+      s.declined.forEach(function (r) {
+        var dd = r.declinedAt ? new Date(r.declinedAt + 8 * 3600000).toISOString().slice(5, 10).replace('-', '/') : '';
+        h += '<div class="bq-drow"><b>' + esc(r.name) + '</b>　' + esc(r.phone) + '<br>原預約 ' + md(r.date) + ' ' + esc(r.time) + '・' + (TYPE_LABEL[r.type] || '') + '<br>原因：' + (r.declineReason ? esc(r.declineReason) : '未填') + (dd ? '（' + dd + ' 結案）' : '') + '</div>';
+      });
+      h += '</details>';
+    }
     b.innerHTML = h;
   }
 
@@ -7982,34 +7989,30 @@ upgradeSheet.init({
     S.working = false;
   }
 
-  /* ---------- 無法安排／改約中／結案 ---------- */
+  /* ---------- 無法安排（直接結案，保留紀錄） ---------- */
   function openDecline(no) {
     var r = find(no); if (!r) return;
     S.cur = { no: no };
-    var msg = r.name + '您好，很抱歉，您預約的 ' + md(r.date).replace(/（.*）/, function (m) { return m; }) + ' ' + r.time + ' 時段目前無法安排。\n方便請您提供 2～3 個可以的日期與時間嗎？我們會盡快為您安排，謝謝您。';
-    sheet('<div class="bq-sh"><b>無法安排 ' + esc(no) + '</b><span onclick="BQ.closeSheet()">✕</span></div><div class="bq-sm" style="line-height:1.7;margin-bottom:12px">' + esc(r.name) + '　' + md(r.date) + ' ' + esc(r.time) + '<br>請複製下面訊息，傳給客人詢問改約：</div><div class="bq-msg" id="bq-msgtxt">' + esc(msg) + '</div>' +
-      '<div class="bq-btns"><button class="p" onclick="BQ.markRebook()">📋 複製並標為改約中</button><a class="s" style="display:flex;align-items:center;justify-content:center;border:1px solid #bdc3c7;border-radius:10px;text-decoration:none;color:#34495e;font-weight:700;font-size:14px" href="' + esc(smsHref(r.phone, msg)) + '">💬 傳簡訊</a></div>');
+    var msg = r.name + '您好，很抱歉，您預約的 ' + md(r.date) + ' ' + r.time + ' 時段目前無法安排。\n方便請您提供 2～3 個可以的日期與時間嗎？我們會盡快為您安排，謝謝您。';
+    sheet('<div class="bq-sh"><b>無法安排 ' + esc(no) + '</b><span onclick="BQ.closeSheet()">✕</span></div><div class="bq-sm" style="line-height:1.7;margin-bottom:12px">' + esc(r.name) + '　' + md(r.date) + ' ' + esc(r.time) + '<br>請複製下面訊息，傳給客人：</div><div class="bq-msg" id="bq-msgtxt">' + esc(msg) + '</div>' +
+      '<div class="bq-f"><label>原因（選填）</label><input type="text" id="bq-dec-reason" maxlength="60" placeholder="例如：該時段已排別人"></div>' +
+      '<div class="bq-btns"><button class="p" onclick="BQ.markDeclined()">📋 複製並結案</button><a class="s" style="display:flex;align-items:center;justify-content:center;border:1px solid #bdc3c7;border-radius:10px;text-decoration:none;color:#34495e;font-weight:700;font-size:14px" href="' + esc(smsHref(r.phone, msg)) + '">💬 傳簡訊</a></div>' +
+      '<div class="bq-sm" style="margin-top:10px">客人回覆新時間後，請用「新增預約」建立。這筆會留在清單最下面的「無法安排紀錄」。</div>');
   }
-  async function markRebook() {
+  async function markDeclined() {
     var r = find(S.cur && S.cur.no); if (!r) return;
-    var txt = $('bq-msgtxt').textContent;
+    var txt = $('bq-msgtxt').textContent, el = $('bq-dec-reason'), reason = el ? (el.value || '').trim().slice(0, 60) : '';
     await copyText(txt);
     try {
-      var up = { status: 'rebook', rebookAt: Date.now(), expireAt: Date.now() + 7 * 86400000 };
+      var up = { status: 'declined', declinedAt: Date.now(), declineReason: reason, expireAt: Date.now() + 365 * 86400000 };
       S.ver = (S.ver || 0) + 1;
       await rdb(REQ + '/' + r.no).update(up);
-      r.status = 'rebook'; r.rebookAt = up.rebookAt; r.expireAt = up.expireAt;
-      toast('已複製，這筆標為改約中');
+      S.list = S.list.filter(function (x) { return x.no !== r.no; });
+      Object.keys(up).forEach(function (k) { r[k] = up[k]; });
+      S.declined = (S.declined || []).concat([r]);
+      toast('已複製，這筆已結案');
       BQ.closeSheet(); renderEntry(); renderList();
-    } catch (e) { toast('訊息已複製，但狀態沒有更新成功，請檢查網路後再按一次', 4500); }
-  }
-  async function finish(no) {
-    var r = find(no); if (!r) return;
-    var ok = await confirmDialog({ message: '結案「' + r.name + '」（' + r.no + '）？\n結案後這筆會從清單移除。', okText: '結案', accent: '#4A7A9B' });
-    if (!ok) return;
-    S.ver = (S.ver || 0) + 1;
-    try { await rdb(REQ + '/' + no).remove(); S.list = S.list.filter(function (x) { return x.no !== no; }); renderEntry(); renderList(); toast('已結案'); }
-    catch (e) { toast('結案失敗，請檢查網路後再試', 3500); }
+    } catch (e) { toast('訊息已複製，但結案沒有存成功，請檢查網路後再按一次', 4500); }
   }
   async function setLine(no, v) {
     var r = find(no); if (!r) return;
@@ -8157,10 +8160,16 @@ upgradeSheet.init({
     var cash = !contract && (client.clientSource || '自接') === '自接';
     var payBtn = (pay && pay.paymentStatus === '未收') ? '<button type="button" class="bq-cash" id="bq-cash" onclick="BQ.markPaid(\'' + esc(bookingId) + '\')">' + (cash ? '💵 已收現金 ' : '💵 標為已收 ') + fmt(pay.amountDue) + '</button>' : '';
     setTimeout(function () {
-      sheet('<div class="bq-sh"><b>✅ 已標為完成</b><span onclick="BQ.closeSheet()">✕</span></div>' + payBtn +
+      sheet('<div class="bq-sh"><b>✅ 已標為完成</b><span onclick="BQ.doneClose(\'' + esc(bookingId) + '\')">✕</span></div>' + payBtn +
         '<div class="bq-sm" style="line-height:1.7;margin-bottom:12px">請複製下面訊息，傳給客人：</div><div class="bq-msg" id="bq-msgtxt">' + esc(msg) + '</div>' +
-        '<div class="bq-btns"><button class="p" onclick="BQ.copy()">📋 複製訊息</button><button class="s" onclick="BQ.closeSheet()">關閉</button></div>');
+        '<div class="bq-btns"><button class="p" onclick="BQ.copy()">📋 複製訊息</button><button class="s" onclick="BQ.doneClose(\'' + esc(bookingId) + '\')">關閉</button></div>' +
+        '<div class="bq-sm" style="margin-top:10px">關閉後，如果這筆收款還沒標為已收，會帶你到收款頁籤。</div>');
     }, 350);
+  }
+  function doneClose(bookingId) {
+    BQ.closeSheet();
+    var pay = (store.data.payments || []).filter(function (p) { return p.bookingId === bookingId; })[0];
+    if (pay && pay.paymentStatus === '未收') { var nb = document.querySelector('.nav-btn[data-tab="payments"]'); if (nb) nb.click(); }
   }
   function markPaid(bookingId) {
     var pay = (store.data.payments || []).filter(function (p) { return p.bookingId === bookingId; })[0], b = $('bq-cash');
@@ -8303,9 +8312,9 @@ upgradeSheet.init({
     open: function () { ensurePage(); S.pageOn = true; $('bq-page').classList.add('on'); renderList(); load(); },
     close: function () { S.pageOn = false; var p = $('bq-page'); if (p) p.classList.remove('on'); BQ.closeSheet(); renderEntry(); },
     closeSheet: function () { var o = $('bq-ov'); if (o) o.classList.remove('on'); },
-    refresh: load, confirm: openConfirm, doConfirm: doConfirm, decline: openDecline, markRebook: markRebook, finish: finish, line: setLine,
+    refresh: load, confirm: openConfirm, doConfirm: doConfirm, decline: openDecline, markDeclined: markDeclined, line: setLine,
     copy: function () { copyText($('bq-msgtxt').textContent).then(function (ok) { toast(ok ? '已複製' : '複製失敗，請長按文字手動複製', 2500); }); },
-    afterDone: afterDone, markPaid: markPaid, copyTmr: copyTmr, perkLine: perkLine, openSettings: openSettings, savePrice: savePrice, calNav: calNav, pickDay: pickDay, pickTg: pickTg, saveDay: saveDay, toggle: toggle, addClosed: addClosed, delClosed: delClosed, importHol: importHol,
+    afterDone: afterDone, markPaid: markPaid, doneClose: doneClose, copyTmr: copyTmr, perkLine: perkLine, openSettings: openSettings, savePrice: savePrice, calNav: calNav, pickDay: pickDay, pickTg: pickTg, saveDay: saveDay, toggle: toggle, addClosed: addClosed, delClosed: delClosed, importHol: importHol,
     _S: S, _analyze: analyze, _calc: calc, _parseHol: parseHol, _warn: warnings
   };
 
