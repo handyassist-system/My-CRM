@@ -86,6 +86,8 @@ label.chg{display:flex;gap:10px;align-items:center;margin:14px 0 4px;font-weight
 label.chg input{width:22px;height:22px;accent-color:#2b6b4f}
 
 .laststep .lineperk{margin:10px 0 14px;font-size:14px;color:#2b6b4f;font-weight:700}
+
+.pr-trial,.pr-single,.pr-line,.pr-first{display:inline!important;margin:0!important;line-height:inherit!important}
 </style></head><body><main class="wrap">
 <section id="home"><div class="topbar"><h1>線上預約系統</h1><img src="booking-logo.jpg" alt="居家除塵蟎修繕服務"></div><img class="hero" src="booking-hero.jpg" alt="乾淨明亮的臥室"><div class="home"><p class="sub"><span class="service-line"><span class="service-area">服務地區：高雄市</span><br><span class="service-note"><span class="nw">假日白天為主，</span><span class="nw">平日晚上可另行預約</span><br><span class="nw">請提前 3 天預約</span></span></span></p>
 <div class="entries">
@@ -112,8 +114,7 @@ label.chg input{width:22px;height:22px;accent-color:#2b6b4f}
 
 <section id="done" class="done hidden"><div class="icon">✓</div><h2>已收到您的預約申請</h2>
 <div class="laststep"><b>最後一步</b><p><span class="nw">請傳送預約編號到 LINE，</span><span class="nw">收到「預約成功」訊息後，</span><span class="nw">預約才算完成。</span></p><p class="lineperk">新客戶完成 LINE 確認，另享 <span class="pr-line">100</span> 元折扣。</p>
-<a class="linebtn" id="lineBtn" href="#" target="_blank" rel="noopener">傳送預約編號到 LINE</a>
-<button class="textbtn" id="copyBtn" onclick="copyNo()">複製預約編號</button></div>
+<a class="linebtn" id="lineBtn" href="#" target="_blank" rel="noopener">傳送預約編號到 LINE</a></div>
 <div class="summary" id="doneSummary" style="text-align:left"></div>
 <img src="除塵蟎前貼心提醒.png" alt="除塵蟎前貼心提醒" style="width:100%;border-radius:16px;margin-top:18px">
 <p class="hint foot"><span class="nw">若未加入 LINE，</span><span class="nw">我們將以電話或簡訊與您聯繫，</span><span class="nw">請保持手機暢通。</span></p>
@@ -317,10 +318,6 @@ function showDone(d){
  $('doneSummary').innerHTML='<b>預約編號 '+esc(d.no)+'</b>'+summaryHtml()+(e?'<div class="pricebox" style="margin:12px 0 0;padding:2px 0;background:none">'+priceRows(e)+'</div>'+(type==='single'?'<div style="font-size:13px;color:#7a756c;margin-top:8px">折扣將於現場確認後折抵。</div>':'')+'':'<div class="note" style="margin:12px 0 0"><span style="white-space:nowrap">合約內服務，無需另外付費。</span></div>');
  $('lineBtn').href='https://line.me/R/oaMessage/'+CFG.LINE_ID+'/?'+encodeURIComponent('預約編號 '+d.no);
  show('done')}
-function copyNo(){var t=lastNo,b=$('copyBtn');
- function ok(){b.textContent='已複製 '+t}
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){fallback()})}else fallback();
- function fallback(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(x){b.textContent='請手動記下：'+t}document.body.removeChild(a)}}
-if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
+if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-2）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
 loadPub();
 </script></body></html>
