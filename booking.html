@@ -89,8 +89,8 @@ label.chg input{width:22px;height:22px;accent-color:#2b6b4f}
 </style></head><body><main class="wrap">
 <section id="home"><div class="topbar"><h1>線上預約系統</h1><img src="booking-logo.jpg" alt="居家除塵蟎修繕服務"></div><img class="hero" src="booking-hero.jpg" alt="乾淨明亮的臥室"><div class="home"><p class="sub"><span class="service-line"><span class="service-area">服務地區：高雄市</span><br><span class="service-note"><span class="nw">假日白天為主，</span><span class="nw">平日晚上可另行預約</span><br><span class="nw">請提前 3 天預約</span></span></span></p>
 <div class="entries">
-<button class="entry" onclick="startTrial()"><span class="row"><span class="title">體驗服務</span><span class="price">NT$800／間</span></span><span class="sub"><span class="limit">適用對象：新客戶（每戶限一次，可多間）</span><br>服務範圍：臥房除塵蟎（10坪內）<br>服務項目：雙人床墊×1、枕頭×2<br><span class="gift-label">贈送項目：臥房空氣淨化（含精油）</span><br><span class="paym">付款方式：服務當日現金付款</span><br><span class="paym" style="color:#1a1a1a">（如已服務過，請改選單次服務，謝謝。）</span></span></button>
-<button class="entry" onclick="startSingle()"><span class="row"><span class="title">單次服務</span><span class="price">NT$2,000／間</span></span><span class="sub"><span class="limit">適用對象：非合約客戶</span><br>服務範圍：臥房全面除塵蟎（10坪內）<br>服務項目：雙人床墊×1、枕頭×2、棉被×2、<br>臥房地板清潔、臥房空氣淨化（含精油）<br><span class="pick-label">✓ 任選 2 項：冷氣濾網、電風扇、窗簾、娃娃、抱枕</span><br><span class="paym">付款方式：服務當日現金付款</span></span></button>
+<button class="entry" onclick="startTrial()"><span class="row"><span class="title">體驗服務</span><span class="price">NT$<span class="pr-trial">800</span>／間</span></span><span class="sub"><span class="limit">適用對象：新客戶（每戶限一次，可多間）</span><br>服務範圍：臥房除塵蟎（10坪內）<br>服務項目：雙人床墊×1、枕頭×2<br><span class="gift-label">贈送項目：臥房空氣淨化（含精油）</span><br><span class="paym">付款方式：服務當日現金付款</span><br><span class="paym" style="color:#1a1a1a">（如已服務過，請改選單次服務，謝謝。）</span></span></button>
+<button class="entry" onclick="startSingle()"><span class="row"><span class="title">單次服務</span><span class="price">NT$<span class="pr-single">2,000</span>／間</span></span><span class="sub"><span class="limit">適用對象：非合約客戶</span><br>服務範圍：臥房全面除塵蟎（10坪內）<br>服務項目：雙人床墊×1、枕頭×2、棉被×2、<br>臥房地板清潔、臥房空氣淨化（含精油）<br><span class="pick-label">✓ 任選 2 項：冷氣濾網、電風扇、窗簾、娃娃、抱枕</span><br><span class="paym">付款方式：服務當日現金付款</span></span></button>
 <button class="entry" onclick="startContract()"><span class="row"><span class="title">合約客戶</span></span><span class="sub"><span class="limit">適用對象：已簽約客戶</span></span></button>
 </div>
 <p class="addon-note">布質沙發、窗簾、地毯等也可加購，不強迫推銷</p>
@@ -111,7 +111,7 @@ label.chg input{width:22px;height:22px;accent-color:#2b6b4f}
 </section>
 
 <section id="done" class="done hidden"><div class="icon">✓</div><h2>已收到您的預約申請</h2>
-<div class="laststep"><b>最後一步</b><p><span class="nw">請傳送預約編號到 LINE，</span><span class="nw">收到「預約成功」訊息後，</span><span class="nw">預約才算完成。</span></p><p class="lineperk">新客戶完成 LINE 確認，另享 100 元折扣。</p>
+<div class="laststep"><b>最後一步</b><p><span class="nw">請傳送預約編號到 LINE，</span><span class="nw">收到「預約成功」訊息後，</span><span class="nw">預約才算完成。</span></p><p class="lineperk">新客戶完成 LINE 確認，另享 <span class="pr-line">100</span> 元折扣。</p>
 <a class="linebtn" id="lineBtn" href="#" target="_blank" rel="noopener">傳送預約編號到 LINE</a>
 <button class="textbtn" id="copyBtn" onclick="copyNo()">複製預約編號</button></div>
 <div class="summary" id="doneSummary" style="text-align:left"></div>
@@ -124,7 +124,11 @@ label.chg input{width:22px;height:22px;accent-color:#2b6b4f}
 var DEMO=false;
 var CFG={FN_URL:'https://us-central1-my-project-c89db.cloudfunctions.net/submitBooking',
  PUB_URL:'https://my-project-c89db-default-rtdb.firebaseio.com/booking_public.json', LINE_ID:'@807lozoz'};
-var PRICE={trial:800,single:2000};
+var PRICE={trial:800,single:2000},DISC={first:200,line:100};
+function nf(n){return Number(n).toLocaleString('en-US')}
+function applyPrices(){var p=(pub&&pub.config&&pub.config.price)||{};function ok(v){return typeof v==='number'&&isFinite(v)&&v>=0&&v<=99999}
+ if(ok(p.trial))PRICE.trial=p.trial;if(ok(p.single))PRICE.single=p.single;if(ok(p.first))DISC.first=p.first;if(ok(p.line))DISC.line=p.line;
+ [['pr-trial',PRICE.trial],['pr-single',PRICE.single],['pr-line',DISC.line]].forEach(function(x){var l=document.querySelectorAll('.'+x[0]);for(var i=0;i<l.length;i++)l[i].textContent=nf(x[1])})}
 var PERIODS={am:{label:'上午',times:['09:00','09:30','10:00','10:30','11:00','11:30']},
  pm:{label:'下午',times:['13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00']},
  eve:{label:'晚上',times:['18:30','19:00','19:30','20:00']}};
@@ -171,15 +175,15 @@ function demoPub(){var t=todayStr(),we=[],wk=[];
  return {config:c,taken:tk}}
 function loadPub(force){
  if(pubState==='ok'&&!force)return Promise.resolve(true);
- if(DEMO){pub=demoPub();pubState='ok';return Promise.resolve(true)}
+ if(DEMO){pub=demoPub();pubState='ok';applyPrices();return Promise.resolve(true)}
  pubState='loading';
- return fetch(CFG.PUB_URL+'?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){pub=j||{};pubState='ok';return true}).catch(function(){pubState='fail';return false})}
+ return fetch(CFG.PUB_URL+'?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){pub=j||{};pubState='ok';applyPrices();return true}).catch(function(){pubState='fail';return false})}
 
 /* ---------- 金額（預估；以現場確認為準） ---------- */
 function est(){
  if(type==='contract')return null;
  var o=PRICE[type]*rooms,d=0;
- if(type==='single'&&claims.first)d+=200;
+ if(type==='single'&&claims.first)d+=Math.min(DISC.first,o);
  return {original:o,discount:d,total:o-d}}
 function priceRows(e){
  if(type==='trial')return '<div class="pr"><span>體驗價</span><b>'+fmt(e.total)+'</b></div>';
@@ -269,7 +273,7 @@ function summaryHtml(){
  return h}
 function renderConfirm(){
  var h='<div class="summary">'+summaryHtml()+'</div>';
- if(type==='single')h+='<label class="chk"><input id="cFirst" type="checkbox" '+(claims.first?'checked':'')+' onchange="claims.first=this.checked;upd()"><span><b>我是第一次預約單次服務</b><small class="sm">首次單次服務折 200 元。</small></span></label>';
+ if(type==='single')h+='<label class="chk"><input id="cFirst" type="checkbox" '+(claims.first?'checked':'')+' onchange="claims.first=this.checked;upd()"><span><b>我是第一次預約單次服務</b><small class="sm">首次單次服務折 '+DISC.first+' 元。</small></span></label>';
  if(type!=='contract')h+='<div class="pricebox" id="pricebox"></div>';
  h+='<div class="fine">'+(type==='single'?'<p>折扣將於現場確認後折抵。</p>':type==='trial'?'':'<p>合約內服務，無需另外付費。</p>')+'<p>您提供的姓名、電話與地址，僅用於預約確認及到府服務聯繫，不會作為其他用途。</p></div>';
  $('body').innerHTML=h;upd()}

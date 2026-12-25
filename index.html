@@ -842,6 +842,10 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
 #bq-tmr .bq-tr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #d6e5ef;font-size:14px;color:#2c3e50}
 #bq-tmr .bq-tr button{border:1px solid #4a7a9b;background:#fff;color:#4a7a9b;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
 .bq-cash{display:block;width:100%;margin:0 0 12px;padding:13px;border:0;border-radius:12px;background:#2e9e5b;color:#fff;font-size:15px;font-weight:800}.bq-cash.done{background:#d5ead9;color:#1f7a4d}
+.bq-pr{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f3}
+.bq-pr b{display:block;font-size:15px;color:#2c3e50}.bq-pr small{display:block;font-size:12px;color:#7f8c8d;margin-top:2px}
+.bq-in{display:flex;align-items:center;gap:6px;border:1.5px solid #d6d9de;border-radius:10px;padding:6px 10px;width:130px;color:#7f8c8d;font-size:13px;justify-content:flex-end;background:#fff}
+.bq-in input{width:80px;border:0;outline:0;text-align:right;font-size:17px;font-weight:700;color:#2c3e50;background:transparent;-moz-appearance:textfield}
 
 </style>
 </head>
@@ -7658,6 +7662,10 @@ upgradeSheet.init({
     eve: { label: '晚上', times: ['18:30', '19:00', '19:30', '20:00'] }
   };
   var PRICE = { trial: 800, single: 2000 };
+  function priceNow() {
+    var p = (S.config && S.config.price) || {}, ok = function (v) { return typeof v === 'number' && isFinite(v) && v >= 0 && v <= 99999; };
+    return { trial: ok(p.trial) ? p.trial : PRICE.trial, single: ok(p.single) ? p.single : PRICE.single, first: ok(p.first) ? p.first : 200, line: ok(p.line) ? p.line : 100 };
+  }
   var TYPE_LABEL = { trial: '體驗服務', single: '單次服務', contract: '合約服務' };
   var WD = '日一二三四五六';
   var S = { list: [], config: {}, taken: {}, loaded: false, busy: false, err: '', pageOn: false, cur: null };
@@ -7738,15 +7746,16 @@ upgradeSheet.init({
     var out = { base: 0, items: [], total: 0, firstUsed: false, lineUsed: false, trialOld: false };
     if (r.type === 'contract') return out;
     var rooms = +r.rooms || 1, cl = a.client || {};
-    var unit = PRICE[r.type];
-    if (r.type === 'trial' && !a.isNew) { unit = PRICE.single; out.trialOld = true; }
+    var pr = priceNow(), unit = pr[r.type];
+    if (r.est && typeof r.est.original === 'number' && r.est.original > 0 && rooms > 0) unit = r.est.original / rooms;   // 客人送出時看到的價格
+    if (r.type === 'trial' && !a.isNew) { unit = pr.single; out.trialOld = true; }
     out.base = unit * rooms;
     var tot = out.base;
     var firstOk = r.type === 'single' && r.claims && r.claims.first === true && a.single === 0 && !cl.perkFirst;
     if (firstOverride !== undefined) firstOk = firstOk && firstOverride;
-    if (firstOk) { tot -= 200; out.items.push('首次單次折 200'); out.firstUsed = true; }
+    if (firstOk) { var fa = (r.est && typeof r.est.discount === 'number' && r.est.discount > 0) ? r.est.discount : pr.first; tot -= fa; out.items.push('首次單次折 ' + fa); out.firstUsed = true; }
     var lineOk = (r.type === 'trial' || r.type === 'single') && a.isNew && !cl.perkLine && !out.trialOld && lineSent;
-    if (lineOk) { tot -= 100; out.items.push('新客 LINE 折 100'); out.lineUsed = true; }
+    if (lineOk) { tot -= pr.line; out.items.push('新客 LINE 折 ' + pr.line); out.lineUsed = true; }
     out.total = Math.max(0, tot);
     return out;
   }
@@ -7755,7 +7764,7 @@ upgradeSheet.init({
     if (a.noSt) { w.push('找不到名稱含「除塵蟎」的服務項目，請先到服務設定建立'); return w; }
     var cl = a.client || {};
     if (r.type === 'single' && r.claims && r.claims.first) {
-      if (a.single > 0) w.push('客人勾了「第一次單次」，但電話已有 ' + a.single + ' 筆單次紀錄，首次折 200 不適用');
+      if (a.single > 0) w.push('客人勾了「第一次單次」，但電話已有 ' + a.single + ' 筆單次紀錄，首次折 ' + priceNow().first + ' 不適用');
       else if (cl.perkFirst) w.push('客人勾了「第一次單次」，但已享用過首次折扣（' + cl.perkFirst + '），不適用');
     }
     if (r.type === 'trial' && !a.isNew) w.push('體驗服務限新客戶，這位已有 ' + a.any + ' 筆紀錄，金額改以單次價計算');
@@ -7814,7 +7823,7 @@ upgradeSheet.init({
       info.push(a.isNew ? '✔ 電話比對：無舊紀錄（新客戶）' : '電話比對：已有 ' + a.any + ' 筆紀錄（' + esc(a.client.clientName) + '）');
       var c = calc(r, a, !!r.lineSent);
       info.push('預估 ' + fmt(c.base) + (c.items.length ? '，' + c.items.join('、') + ' → ' + fmt(c.total) : ''));
-      if (a.isNew && !r.lineSent && (r.type === 'trial' || r.type === 'single')) info.push('新客 LINE 折 100：客人傳 LINE 後勾選下方「LINE 已傳編號」才會折');
+      if (a.isNew && !r.lineSent && (r.type === 'trial' || r.type === 'single')) info.push('新客 LINE 折 ' + priceNow().line + '：客人傳 LINE 後勾選下方「LINE 已傳編號」才會折');
     }
     var when = md(r.date) + ' ' + esc(r.time) + '–' + endTime(r.time, r.rooms);
     var h = '<div class="bq-card' + (late ? ' old' : '') + (rebook ? ' rebook' : '') + '"><div class="bq-top"><b>' + esc(r.no) + '</b><span class="bq-tag ' + cls + '">' + tag + '</span></div>' +
@@ -8019,6 +8028,7 @@ upgradeSheet.init({
     var wy = {}; Object.keys(c.workdays || {}).forEach(function (d) { wy[d.slice(0, 4)] = (wy[d.slice(0, 4)] || 0) + 1; });
     var years = Object.keys(hy).concat(Object.keys(wy)).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
     var h = '<div class="bq-sm" style="margin:0 2px 12px;line-height:1.6">這裡設定的，客人在預約頁會立刻看到。</div>' +
+      priceBoxHtml() +
       '<div class="bq-box"><div class="bq-bt">開放的時段</div>' +
       '<div class="bq-sw"><div><div class="t">假日白天</div><div class="d">週六日、國定假日　上午＋下午</div></div><button class="bq-tg ' + (we ? 'on' : '') + '" onclick="BQ.toggle(\'weekendDay\',' + (we ? 'false' : 'true') + ')"></button></div>' +
       '<div class="bq-sw"><div><div class="t">平日晚上</div><div class="d">週一至週五　18:30–20:00</div></div><button class="bq-tg ' + (ev ? 'on' : '') + '" onclick="BQ.toggle(\'weekdayEvening\',' + (ev ? 'false' : 'true') + ')"></button></div></div>' +
@@ -8029,6 +8039,24 @@ upgradeSheet.init({
     body.innerHTML = h;
   }
   /* ---------- 月曆（預約設定）---------- */
+  function priceBoxHtml() {
+    var p = priceNow();
+    function row(id, t, d, v, minus) { return '<div class="bq-pr"><div><b>' + t + '</b><small>' + d + '</small></div><label class="bq-in">' + (minus ? '−' : 'NT$') + '<input type="number" inputmode="numeric" min="0" max="99999" id="' + id + '" value="' + v + '"></label></div>'; }
+    return '<div class="bq-box"><div class="bq-bt">價格（每間）</div>' +
+      row('bq-p-trial', '體驗價', '新客戶首次體驗', p.trial, false) + row('bq-p-single', '單次價', '單次服務', p.single, false) +
+      row('bq-p-first', '首次單次折扣', '第一次單次服務', p.first, true) + row('bq-p-line', '新客 LINE 折扣', '體驗、單次，確認預約時折抵', p.line, true) +
+      '<button class="bq-pbtn" style="margin-top:12px" onclick="BQ.savePrice()">儲存價格</button>' +
+      '<div class="bq-sm" style="margin-top:8px;line-height:1.6">改了之後，預約頁上的價格和確認預約時自動帶入的金額，立刻跟著變。已經送出的預約，金額不變。</div></div>';
+  }
+  async function savePrice() {
+    function g(id) { var v = $(id).value; return v === '' ? NaN : Number(v); }
+    var o = { trial: g('bq-p-trial'), single: g('bq-p-single'), first: g('bq-p-first'), line: g('bq-p-line') };
+    for (var k in o) { if (!isFinite(o[k]) || o[k] < 0 || o[k] > 99999 || Math.floor(o[k]) !== o[k]) { toast('請填 0 到 99999 的整數'); return; } }
+    if (o.trial <= 0 || o.single <= 0) { toast('體驗價與單次價要大於 0'); return; }
+    if (o.first > o.single) { toast('首次單次折扣不能高於單次價'); return; }
+    try { await rdb(PUB + '/config/price').set(o); S.config = S.config || {}; S.config.price = o; toast('已儲存價格'); renderSettings(); }
+    catch (e) { toast('沒有存到，請檢查網路後再試', 3000); }
+  }
   function ymOf(ds) { return ds.slice(0, 7); }
   function addMonth(ym, n) { var p = ym.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1 + n, 1)); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1); }
   function bookingsOn(ds) {
@@ -8275,7 +8303,7 @@ upgradeSheet.init({
     closeSheet: function () { var o = $('bq-ov'); if (o) o.classList.remove('on'); },
     refresh: load, confirm: openConfirm, doConfirm: doConfirm, decline: openDecline, markRebook: markRebook, finish: finish, line: setLine,
     copy: function () { copyText($('bq-msgtxt').textContent).then(function (ok) { toast(ok ? '已複製' : '複製失敗，請長按文字手動複製', 2500); }); },
-    afterDone: afterDone, markPaid: markPaid, copyTmr: copyTmr, perkLine: perkLine, openSettings: openSettings, calNav: calNav, pickDay: pickDay, pickTg: pickTg, saveDay: saveDay, toggle: toggle, addClosed: addClosed, delClosed: delClosed, importHol: importHol,
+    afterDone: afterDone, markPaid: markPaid, copyTmr: copyTmr, perkLine: perkLine, openSettings: openSettings, savePrice: savePrice, calNav: calNav, pickDay: pickDay, pickTg: pickTg, saveDay: saveDay, toggle: toggle, addClosed: addClosed, delClosed: delClosed, importHol: importHol,
     _S: S, _analyze: analyze, _calc: calc, _parseHol: parseHol, _warn: warnings
   };
 
