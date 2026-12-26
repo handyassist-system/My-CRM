@@ -88,6 +88,8 @@ label.chg input{width:22px;height:22px;accent-color:#2b6b4f}
 .laststep .lineperk{margin:10px 0 14px;font-size:14px;color:#2b6b4f;font-weight:700}
 
 .pr-trial,.pr-single,.pr-line,.pr-first{display:inline!important;margin:0!important;line-height:inherit!important}
+
+.copyright{margin:26px 0 8px;text-align:center;font-size:12px;line-height:1.7;color:#a39a8b}
 </style></head><body><main class="wrap">
 <section id="home"><div class="topbar"><h1>線上預約系統</h1><img src="booking-logo.jpg" alt="居家除塵蟎修繕服務"></div><img class="hero" src="booking-hero.jpg" alt="乾淨明亮的臥室"><div class="home"><p class="sub"><span class="service-line"><span class="service-area">服務地區：高雄市</span><br><span class="service-note"><span class="nw">假日白天、平日晚上（19:00 後）可預約</span><br><span class="nw">其他時間請透過 LINE 討論，</span><span class="nw">請提前 3 天預約</span></span></span></p>
 <div class="entries">
@@ -104,6 +106,7 @@ label.chg input{width:22px;height:22px;accent-color:#2b6b4f}
 <tr><td>枕頭／抱枕</td><td>NT$150</td></tr><tr><td>娃娃 小／大</td><td>NT$20／40</td></tr>
 <tr><td>地板（10坪）</td><td>NT$200</td></tr></table></details>
 <a class="linebtn" style="margin-top:22px;text-align:center" href="https://line.me/R/ti/p/@807lozoz">如有疑問，歡迎透過 LINE 諮詢</a>
+<p class="copyright">© 居家除塵蟎修繕服務　版權所有<br>未經同意，請勿轉載或仿製</p>
 </div></section>
 
 <section id="flow" class="page hidden">
@@ -320,6 +323,6 @@ function showDone(d){
  $('lineBtn').href='https://line.me/R/oaMessage/'+CFG.LINE_ID+'/?'+encodeURIComponent('預約編號 '+d.no);
  var lp=document.querySelector('.lineperk');if(lp)lp.style.display=(type==='contract')?'none':'';
  show('done')}
-if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-19）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
+if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-21）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
 loadPub();
 </script></body></html>
