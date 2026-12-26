@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#faf7f1;color:#2c2c2c}
 .wrap{max-width:560px;margin:auto;background:#fff;min-height:100vh;box-shadow:0 0 30px rgba(32,53,43,.08)}
-.hero{width:100%;aspect-ratio:4/3;height:auto;object-fit:cover;display:block}.home{padding:30px 24px 38px}.eyebrow{letter-spacing:.24em;color:#a08c6d;font-size:12px;font-weight:700}
+.hero{width:100%;height:auto;display:block}.home{padding:30px 24px 38px}.eyebrow{letter-spacing:.24em;color:#a08c6d;font-size:12px;font-weight:700}
 h1{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;color:#34495e;font-size:clamp(30px,8vw,40px);line-height:1.25;margin:0;font-weight:700;white-space:nowrap;letter-spacing:.08em;padding:0;text-align:center;background:transparent;flex:1}.sub{color:#7a756c;margin:0 0 28px}
 .clients{display:grid;grid-template-columns:1fr 1fr;gap:14px}.client{border:1px solid #e6ddcf;background:#ffffff;border-radius:22px;padding:24px 14px;cursor:pointer;text-align:center}
 .client b{display:block;font-size:21px;margin-bottom:8px}.client span{color:#7a756c;font-size:14px;line-height:1.5}.client:first-child{background:#e8dcc8;border-color:#d8c6a5;color:#5a4632}.client:first-child span{color:#7a6a55}
@@ -91,10 +91,26 @@ label.chg input{width:22px;height:22px;accent-color:#2b6b4f}
 
 .copyright{margin:26px 0 8px;text-align:center;font-size:12px;line-height:1.7;color:#a39a8b}
 
-/* 1226-22：首頁三張卡片的說明文字，放不下時（例如 LINE 內建瀏覽器字比較大）自動換行，不再被切掉；其餘樣子與原本完全相同 */
+/* 1226-27：首頁三張卡片的說明文字，放不下時（例如 LINE 內建瀏覽器字比較大）自動換行，不再被切掉；其餘樣子與原本完全相同 */
 .entry .sub{white-space:normal!important;overflow-wrap:anywhere;word-break:keep-all}
+
+/* 1226-27：完成頁綠色按鈕加「新客折 100 元」；折扣那段不被拆開，窄螢幕才換行 */
+.laststep .linebtn{font-size:min(18px,4.5vw)}
+.laststep .linebtn #lbPerk{white-space:nowrap}
+
+/* 1226-27：完成頁「先加好友、再傳編號」兩步驟、複製編號；首頁「上一筆預約」提示 */
+.laststep .lsrow{display:flex;gap:10px;align-items:flex-start;margin:12px 0 8px;color:#4a4438;font-size:15px;line-height:1.6}
+.laststep .lsrow small{display:block;color:#7a756c;font-size:13px}
+.laststep .lsn{flex:0 0 26px;height:26px;border-radius:50%;background:#34495e;color:#fff;text-align:center;line-height:26px;font-weight:800;font-size:14px}
+.laststep .linebtn.outline{background:#fff;color:#06a147;border:2px solid #06c755;box-shadow:none}
+.laststep .nobox{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:8px 12px;margin:12px 0 6px;font-size:15px}
+.laststep .cpbtn{border:1.5px solid #2e86c1;background:#fff;color:#2e86c1;border-radius:10px;padding:4px 14px;font-weight:700;font-size:14px}
+.laststep .nohint{margin:0 0 8px;font-size:13px;color:#7a756c}
+.lastbox{background:#fff8e8;border:1.5px solid #e8d9b5;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.7;color:#4a4438;text-align:left}
+.lastbox .lb{border:none;background:#34495e;color:#fff;border-radius:10px;padding:7px 14px;font-weight:700;font-size:14px;margin-right:10px}
+.lastbox .lx{background:none;border:none;color:#7a756c;text-decoration:underline;font-size:13px}
 </style></head><body><main class="wrap">
-<section id="home"><div class="topbar"><h1>線上預約系統</h1><img src="booking-logo.jpg" alt="居家除塵蟎修繕服務"></div><img class="hero" src="booking-hero.jpg" alt="乾淨明亮的臥室"><div class="home"><p class="sub"><span class="service-line"><span class="service-area">服務地區：高雄市</span><br><span class="service-note"><span class="nw">假日白天、平日晚上（19:00 後）可預約</span><br><span class="nw">其他時間請透過 LINE 討論，</span><span class="nw">請提前 3 天預約</span></span></span></p>
+<section id="home"><div class="topbar"><h1>線上預約系統</h1><img src="booking-logo.jpg" alt="居家除塵蟎修繕服務"></div><div id="lastBox" class="lastbox" style="display:none"></div><img class="hero" src="booking-hero.jpg?v=1226-27" alt="真實到府服務照片"><div class="home"><p class="sub"><span class="service-line"><span class="service-area">服務地區：高雄市</span><br><span class="service-note"><span class="nw">假日白天、平日晚上（19:00 後）可預約</span><br><span class="nw">其他時間請透過 LINE 討論，</span><span class="nw">請提前 3 天預約</span></span></span></p>
 <div class="entries">
 <button class="entry" onclick="startTrial()"><span class="row"><span class="title">體驗服務</span><span class="price">NT$<span class="pr-trial">800</span>／間</span></span><span class="sub"><span class="limit">適用對象：新客戶（每戶限一次，可多間）</span><br>服務範圍：臥房除塵蟎（10坪內）<br>服務項目：雙人床墊×1、枕頭×2<br><span class="gift-label">贈送項目：臥房空氣淨化（含精油）</span><br><span class="paym">付款方式：服務當日現金付款</span><br><span class="paym" style="color:#1a1a1a">（如已服務過，請改選單次服務，謝謝。）</span></span></button>
 <button class="entry" onclick="startSingle()"><span class="row"><span class="title">單次服務</span><span class="price">NT$<span class="pr-single">2,000</span>／間</span></span><span class="sub"><span class="limit">適用對象：非合約客戶</span><br>服務範圍：臥房全面除塵蟎（10坪內）<br>服務項目：雙人床墊×1、枕頭×2、棉被×2、<br>臥房地板清潔、臥房空氣淨化（含精油）<br><span class="pick-label">✓ 任選 2 項：冷氣濾網、電風扇、窗簾、娃娃、抱枕</span><br><span class="paym">付款方式：服務當日現金付款</span></span></button>
@@ -119,12 +135,17 @@ label.chg input{width:22px;height:22px;accent-color:#2b6b4f}
 </section>
 
 <section id="done" class="done hidden"><div class="icon">✓</div><h2>已收到您的預約申請</h2>
-<div class="laststep"><b>最後一步</b><p><span class="nw">請傳送預約編號到 LINE，</span><span class="nw">收到「預約成功」訊息後，</span><span class="nw">預約才算完成。</span></p><p class="lineperk">新客戶完成 LINE 確認，另享 <span class="pr-line">100</span> 元折扣。</p>
-<a class="linebtn" id="lineBtn" href="#" target="_blank" rel="noopener">傳送預約編號到 LINE</a></div>
+<div class="laststep"><b>最後一步</b>
+<div class="lsrow"><span class="lsn">1</span><div><span class="nw">還沒加入 LINE 好友？</span><span class="nw">請先加入</span><small>已經是好友的，直接做第 2 步</small></div></div>
+<a class="linebtn outline" id="addBtn" href="https://line.me/R/ti/p/@807lozoz" target="_blank" rel="noopener">加入 LINE 好友</a>
+<div class="lsrow"><span class="lsn">2</span><div><span class="nw">回到這裡，</span><span class="nw">傳送預約編號</span><small>收到「預約成功」訊息，預約才算完成</small></div></div>
+<p class="lineperk">新客戶完成 LINE 確認，另享 <span class="pr-line">100</span> 元折扣。</p>
+<a class="linebtn" id="lineBtn" href="#" target="_blank" rel="noopener"><span id="lbMain">傳送編號到 LINE</span><span id="lbPerk">，新客折 <span class="pr-line">100</span> 元</span></a>
+<div class="nobox"><span>預約編號 <b id="noTxt"></b></span><button type="button" class="cpbtn" id="cpBtn" onclick="copyNo()">複製</button></div>
+<p class="nohint">按了沒帶出編號？請複製編號，貼到 LINE 傳給我們</p></div>
 <div class="summary" id="doneSummary" style="text-align:left"></div>
 <img src="除塵蟎前貼心提醒.png" alt="除塵蟎前貼心提醒" style="width:100%;border-radius:16px;margin-top:18px">
 <p class="hint foot"><span class="nw">若未加入 LINE，</span><span class="nw">我們將以電話或簡訊與您聯繫，</span><span class="nw">請保持手機暢通。</span></p>
-<a class="textbtn" href="https://line.me/R/ti/p/@807lozoz" target="_blank" rel="noopener">尚未加入好友？先加入 LINE</a>
 <button class="cta" onclick="location.reload()">回到首頁</button></section>
 </main>
 <script>
@@ -140,6 +161,7 @@ var PERIODS={am:{label:'上午',times:['09:00','09:30','10:00','10:30','11:00','
  pm:{label:'下午',times:['13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00']},
  eve:{label:'晚上',times:['19:00','19:30','20:00']}};
 var PICKS=['冷氣濾網 ×1','電風扇 ×1','窗簾 ×1 對','娃娃 ×6','抱枕 ×2'];
+var SINGLE_BASE=['雙人床墊 ×1','枕頭 ×2','棉被 ×2','臥房地板清潔','臥房空氣淨化（含精油）'];
 var type='',rooms=1,picks=[],date='',time='',step=0,sending=false,lastNo='';
 var claims={first:false,trialAck:false};
 var info={name:'',phone:'',area:'高雄市',district:'',address:'',notes:'',website:'',change:false};
@@ -211,7 +233,7 @@ function setHead(t,h){$('title').textContent=t;$('hint').innerHTML=h;var n=steps
 function render(){var s=steps()[step];
  if(s==='rooms'){setHead('選擇房間數','<span class="nw">每次可預約 1～4 間，</span><span class="nw">更多間數請透過 LINE 聯繫。</span>');
   var h='<div class="rooms">'+[1,2,3,4].map(function(n){return '<button type="button" class="'+(rooms===n?'on':'')+'" onclick="rooms='+n+';render()">'+n+' 間</button>'}).join('')+'</div>';
-  if(type==='single'){h+='<label>任選 2 項（整筆預約合計）</label>'+PICKS.map(function(x){return '<label class="check"><input type="checkbox" class="pick" value="'+esc(x)+'" '+(picks.indexOf(x)>=0?'checked':'')+' onchange="limitPicks(this)"> '+esc(x)+'</label>'}).join('')}
+  if(type==='single'){h+='<div class="summary" style="margin-top:20px;text-align:left"><b>每間包含</b><br>'+SINGLE_BASE.map(function(x,i){return '<span class="nw">'+x+(i<SINGLE_BASE.length-1?'、':'')+'</span>'}).join('')+'</div><label>另外再任選 2 項（整筆預約合計）</label>'+PICKS.map(function(x){return '<label class="check"><input type="checkbox" class="pick" value="'+esc(x)+'" '+(picks.indexOf(x)>=0?'checked':'')+' onchange="limitPicks(this)"> '+esc(x)+'</label>'}).join('')}
   if(type==='contract')h+='<div class="summary" style="margin-top:20px">扣合約次數<br><b>'+rooms+' 次</b><br><span class="paym">每間 1 次</span></div>';
   if(type!=='contract')h+='<div class="summary" style="margin-top:20px">'+(type==='trial'?'體驗價':'原價')+'<br><b>'+fmt(PRICE[type]*rooms)+'</b><br><span class="paym">服務當日現金付款</span></div>';
   $('body').innerHTML=h}
@@ -270,7 +292,7 @@ function pickTime(t){time=t;$('err').textContent='';renderTimes()}
 function summaryHtml(){
  var L=function(k,v){return '<div class="sl"><span>'+k+'</span><span>'+v+'</span></div>'};
  var name=type==='single'?'單次服務':type==='trial'?'體驗服務':'合約客戶';
- var items=type==='single'?['雙人床墊 ×1','枕頭 ×2','棉被 ×2','臥房地板清潔','臥房空氣淨化（含精油）']:type==='trial'?['雙人床墊 ×1','枕頭 ×2']:[];var incl=items.map(function(x,i){return '<span class="nw">'+x+(i<items.length-1?'、':'')+'</span>'}).join('');
+ var items=type==='single'?SINGLE_BASE:type==='trial'?['雙人床墊 ×1','枕頭 ×2']:[];var incl=items.map(function(x,i){return '<span class="nw">'+x+(i<items.length-1?'、':'')+'</span>'}).join('');
  var h=L('服務',name)+L('房間數',rooms+' 間');if(type==='contract')h+=L('扣合約次數',rooms+' 次（每間 1 次）');if(type!=='contract')h+=L('服務範圍','臥房除塵蟎（10坪內）');
  if(incl)h+=L('每間包含',incl);if(type==='trial')h+=L('贈送項目','<span class="nw">臥房空氣淨化（含精油）</span>');
  if(type==='single'&&picks.length)h+=L('任選 2 項',picks.map(function(x,i){return '<span class="nw">'+esc(x)+(i<picks.length-1?'、':'')+'</span>'}).join(''));
@@ -323,9 +345,31 @@ async function submit(){
 function showDone(d){
  var e=d.est&&d.est.original!=null?d.est:null;
  $('doneSummary').innerHTML='<b>預約編號 '+esc(d.no)+'</b>'+summaryHtml()+(e?'<div class="pricebox" style="margin:12px 0 0;padding:2px 0;background:none">'+priceRows(e)+'</div>'+(type==='single'&&e.discount>0?'<div style="font-size:13px;color:#7a756c;margin-top:8px">折扣將於現場確認後折抵。</div>':'')+'':'<div class="note" style="margin:12px 0 0"><span style="white-space:nowrap">合約內服務，無需另外付費。</span></div>');
- $('lineBtn').href='https://line.me/R/oaMessage/'+CFG.LINE_ID+'/?'+encodeURIComponent('預約編號 '+d.no);
- var lp=document.querySelector('.lineperk');if(lp)lp.style.display=(type==='contract')?'none':'';
+ setDoneLinks(d.no,type);saveLast(d.no);
  show('done')}
-if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-22）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
+
+/* ---------- 完成頁連結、複製編號、記住上一筆 ---------- */
+function setDoneLinks(no,ty){
+ $('lineBtn').href='https://line.me/R/oaMessage/'+CFG.LINE_ID+'/?'+encodeURIComponent('預約編號 '+no);
+ var lp=document.querySelector('.lineperk');if(lp)lp.style.display=(ty==='contract')?'none':'';
+ var lbm=$('lbMain'),lbp=$('lbPerk');if(lbm&&lbp){lbm.textContent=(ty==='contract')?'傳送預約編號到 LINE':'傳送編號到 LINE';lbp.style.display=(ty==='contract')?'none':''}
+ $('noTxt').textContent=no}
+function copyNo(){var no=$('noTxt').textContent,b=$('cpBtn');
+ function ok(){b.textContent='已複製';setTimeout(function(){b.textContent='複製'},1800)}
+ function fb(){try{var t=document.createElement('textarea');t.value=no;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();var r=document.execCommand('copy');document.body.removeChild(t);if(r)ok();else b.textContent='請長按編號複製'}catch(e){b.textContent='請長按編號複製'}}
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(no).then(ok,fb)}else fb()}catch(e){fb()}}
+function saveLast(no){if(DEMO)return;try{localStorage.setItem('bk_last',JSON.stringify({no:no,type:type,rooms:rooms,date:date,time:time}))}catch(e){}}
+function readLast(){try{var s=JSON.parse(localStorage.getItem('bk_last')||'null');if(!s||!s.no||!s.date||!s.time||s.date<todayStr())return null;return s}catch(e){return null}}
+function showLast(){var s=readLast();if(!s)return;
+ var L=function(k,v){return '<div class="sl"><span>'+k+'</span><span>'+v+'</span></div>'};
+ var nm=s.type==='single'?'單次服務':s.type==='trial'?'體驗服務':'合約客戶';
+ $('doneSummary').innerHTML='<b>預約編號 '+esc(s.no)+'</b>'+L('服務',nm)+L('房間數',s.rooms+' 間')+L('日期',s.date+'（週'+'日一二三四五六'[dowOf(s.date)]+'）')+L('預約時間',s.time+'–'+endTime(s.time,s.rooms)+'（預計）');
+ setDoneLinks(s.no,s.type);show('done')}
+function dismissLast(){try{localStorage.removeItem('bk_last')}catch(e){}$('lastBox').style.display='none'}
+function initLast(){var s=readLast(),bx=$('lastBox');if(!s||!bx)return;
+ bx.innerHTML='您有一筆預約申請：<b>'+esc(s.no)+'</b>（'+s.date.slice(5).replace('-','/')+' '+esc(s.time)+'）<br><button type="button" class="lb" onclick="showLast()">查看／傳送編號</button><button type="button" class="lx" onclick="dismissLast()">不再顯示</button>';
+ bx.style.display=''}
+initLast();
+if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-27）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
 loadPub();
 </script></body></html>

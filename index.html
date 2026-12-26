@@ -2235,7 +2235,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-112';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-114';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -7816,7 +7816,7 @@ upgradeSheet.init({
     if (r.type === 'trial' && !a.isNew) w.push('體驗服務限新客戶，這位已有 ' + a.any + ' 筆紀錄，金額改以單次價計算');
     if (r.type === 'contract') {
       if (!a.client) w.push('找不到這位客人的資料，請在確認畫面選擇客戶' + (a.cands.length ? '（有同名客戶：' + a.cands.map(function (c) { return c.clientName; }).join('、') + '）' : ''));
-      else if (!a.contract) w.push('找不到這位客人進行中的合約，請確認');
+      else if (!a.contract) w.push('找不到這位客人進行中的合約，確認預約時可改選體驗或單次');
       else if (a.usable < (+r.rooms || 1)) w.push('合約只剩 ' + a.usable + ' 小時，不足本次 ' + r.rooms + ' 小時');
     }
     var st = slotState(r.date, r.period || periodOf(r.time)); if (st) w.push(st);
@@ -7924,9 +7924,26 @@ upgradeSheet.init({
   function origHtml(r) {
     return '<div class="bq-orig"><b>客人原本填的</b><br>客戶姓名：' + esc(r.name) + '<br>聯絡電話：' + esc(r.phone) + '<br>預約日期：' + esc(r.date) + '<br>預約時間：' + esc(r.time) + '<br>服務時數：' + (r.rooms || 1) + ' 小時<br>服務地址：' + (r.address ? esc(r.address) : (r.type === 'contract' ? '依合約地址' : '—')) + '<br>備註（客人填的其他需求）：' + (r.notes ? esc(r.notes) : '無') + (r.picks && r.picks.length ? '<br>服務項目：' + r.picks.map(esc).join('、') : '') + '</div>';
   }
-  function openConfirm(no) {
-    var r = find(no); if (!r) return;
-    var a = analyze(r); S.cur = { no: no, a: a };
+  // 客人選了「合約」但沒有進行中的合約時，確認畫面可改選體驗／單次（只影響這次確認，不改客人原本的申請）
+  function effReq(r) {
+    if (r && r.type === 'contract' && S.cur && S.cur.no === r.no && S.cur.mode) return Object.assign({}, r, { type: S.cur.mode });
+    return r;
+  }
+  function setMode(m) {
+    if (!S.cur) return;
+    var snap = {}, ids = ['bq-date', 'bq-time', 'bq-hours', 'bq-staff', 'bq-addr', 'bq-cid'];
+    ids.forEach(function (i) { var e = $(i); if (e) snap[i] = e.value; });
+    S.cur.mode = m; openConfirm(S.cur.no, snap);
+  }
+  function openConfirm(no, snap) {
+    var r0 = find(no); if (!r0) return;
+    var a = analyze(r0);
+    if (!(snap && S.cur && S.cur.no === no)) S.cur = { no: no };
+    S.cur.a = a;
+    var canSwitch = r0.type === 'contract' && !a.contract && !a.noSt;
+    if (canSwitch && !S.cur.mode) S.cur.mode = a.cands.length ? 'contract' : (a.isNew ? 'trial' : 'single');
+    if (!canSwitch) S.cur.mode = null;
+    var r = effReq(r0);
     if (a.noSt) { toast('請先到服務設定建立「除塵蟎」服務項目', 3500); return; }
     var c = calc(r, a, !!r.lineSent), who;
     var banner;
@@ -7942,6 +7959,11 @@ upgradeSheet.init({
       h += '<div class="bq-f"><label>客戶</label><select id="bq-cid">' + (r.type === 'contract' ? opt('', '請選擇客戶', !a.client) : opt('', '新建客戶「' + r.name + '」', !a.client)) +
         (a.clients || []).map(function (cc) { return opt(cc.id, cc.clientName + '（' + cc.phone + '）', a.client && a.client.id === cc.id); }).join('') + '</select></div>';
     }
+    if (canSwitch) {
+      var md0 = S.cur.mode;
+      h += '<div class="bq-f"><label>服務方式</label><select id="bq-mode" onchange="BQ.setMode(this.value)">' + opt('trial', '體驗服務（新客）', md0 === 'trial') + opt('single', '單次服務', md0 === 'single') + opt('contract', '合約（扣時數）', md0 === 'contract') + '</select><div class="h">客人原本選「合約」，但找不到他進行中的合約。請先向客人說明價格，再選體驗或單次，金額會自動算。</div></div>';
+      if (md0 !== 'contract' && !r0.address) h += '<div class="bq-f"><label>服務地址（選填）</label><input type="text" id="bq-addr" placeholder="客人沒填過，向客人確認後再填"><div class="h">不填也能建立；沒填的話預約沒有地址，複製的訊息也不會有地址那一行。</div></div>';
+    }
     h += '<div class="bq-f"><label>日期</label><input type="date" id="bq-date" value="' + esc(r.date) + '"></div>' +
       '<div class="bq-f"><label>開始時間</label><select id="bq-time">' + timeOptions(r.time) + '</select><div class="h" id="bq-end"></div></div>' +
       '<div class="bq-f"><label>服務時數（小時）</label><input type="number" id="bq-hours" step="0.5" min="0.5" value="' + (+r.rooms || 1) + '"></div>' +
@@ -7949,6 +7971,7 @@ upgradeSheet.init({
     if (r.type !== 'contract') h += '<div class="bq-f"><label>金額</label><input type="number" id="bq-amt" min="1" step="1" value="' + c.total + '"><div class="h">原價 ' + fmt(c.base) + (c.items.length ? '，' + c.items.join('、') : '') + (c.trialOld ? '，已改以單次價計算' : '') + '（可自行修改）</div></div>';
     h += '<div class="bq-note o" id="bq-closenote"></div><button class="bq-big" id="bq-go" onclick="BQ.doConfirm()">確認預約</button>';
     sheet(h);
+    if (snap) Object.keys(snap).forEach(function (i) { var e = $(i); if (e && snap[i] !== undefined && snap[i] !== '') { try { e.value = snap[i]; } catch (x) {} } });
     $('bq-date').onchange = $('bq-time').onchange = $('bq-hours').oninput = updConfirm;
     updConfirm();
   }
@@ -7960,14 +7983,15 @@ upgradeSheet.init({
   }
   function buildMsg(r, bk, client, amt) {
     var addr = bk.address || (client && client.address) || '';
-    var L = [r.name + '您好，已為您安排好除塵蟎服務：', '日期：' + md(bk.bookingDate).replace(/（.*）/, function (m) { return m; }), '時間：' + bk.bookingTime + ' 開始，預計約 ' + bk.serviceHours + ' 小時'];
+    var L = [r.name + '您好，已為您安排好除塵蟎服務：', '日期：' + md(bk.bookingDate).replace(/（.*）/, function (m) { return m; }), '時間：' + bk.bookingTime + ' 開始，預計約 ' + bk.serviceHours + ' 小時', '房間數：' + (r.rooms || 1) + ' 間'];
     if (addr) L.push('地址：' + addr);
     L.push(r.type === 'contract' ? '本次扣合約 ' + bk.serviceHours + ' 小時，無需另外付費' : '費用：' + fmt(amt) + '，服務當日現金付款');
     L.push('如需調整，請隨時告訴我們，謝謝您。');
     return L.join('\n');
   }
   async function doConfirm() {
-    var r = find(S.cur && S.cur.no); if (!r || S.working) return;
+    var r = effReq(find(S.cur && S.cur.no)); if (!r || S.working) return;
+    var addrEl = $('bq-addr'); if (addrEl && addrEl.value.trim()) r = Object.assign({}, r, { address: addrEl.value.trim() });
     var a = analyze(r), ds = $('bq-date').value, t = $('bq-time').value, hrs = parseFloat($('bq-hours').value), staff = ($('bq-staff').value || '').trim();
     if (!validYmd(ds)) { toast('請選擇日期'); return; }
     if (!(hrs > 0)) { toast('請填寫服務時數'); return; }
@@ -8361,7 +8385,7 @@ upgradeSheet.init({
     open: function () { ensurePage(); S.pageOn = true; $('bq-page').classList.add('on'); renderList(); load(); },
     close: function () { S.pageOn = false; var p = $('bq-page'); if (p) p.classList.remove('on'); BQ.closeSheet(); renderEntry(); },
     closeSheet: function () { var o = $('bq-ov'); if (o) o.classList.remove('on'); },
-    refresh: load, reconcile: reconcileTaken, confirm: openConfirm, doConfirm: doConfirm, decline: openDecline, markDeclined: markDeclined, delDec: delDec, line: setLine,
+    refresh: load, reconcile: reconcileTaken, confirm: openConfirm, setMode: setMode, doConfirm: doConfirm, decline: openDecline, markDeclined: markDeclined, delDec: delDec, line: setLine,
     copy: function () { copyText($('bq-msgtxt').textContent).then(function (ok) { toast(ok ? '已複製' : '複製失敗，請長按文字手動複製', 2500); }); },
     afterDone: afterDone, markPaid: markPaid, doneClose: doneClose, copyTmr: copyTmr, perkLine: perkLine, openSettings: openSettings, savePrice: savePrice, calNav: calNav, pickDay: pickDay, pickTg: pickTg, saveDay: saveDay, toggle: toggle, addClosed: addClosed, delClosed: delClosed, importHol: importHol,
     _S: S, _analyze: analyze, _calc: calc, _parseHol: parseHol, _warn: warnings

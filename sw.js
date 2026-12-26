@@ -1,7 +1,7 @@
-// build 1009-112（無法安排紀錄可刪除、取消預約後時段自動放開）
+// build 1009-114（確認預約的複製訊息加房間數、客人選合約但沒合約可改選體驗／單次）；預約頁主圖更新 1226-27
 // 客戶管理 Service Worker（智在生活 Standard：與其他 App 同一套）
 // 每次改這支 sw.js 本身時，把版本號 +1，舊快取才會被清掉
-const CACHE_NAME = 'crm-cache-v2';
+const CACHE_NAME = 'crm-cache-v5';
 const CORE = [
   './',
   './index.html',
