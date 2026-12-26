@@ -1,4 +1,4 @@
-// build 1009-110（無法安排直接結案並保留紀錄，拿掉改約中）
+// build 1009-111（平日晚上改 19:00 起）
 // 客戶管理 Service Worker（智在生活 Standard：與其他 App 同一套）
 // 每次改這支 sw.js 本身時，把版本號 +1，舊快取才會被清掉
 const CACHE_NAME = 'crm-cache-v2';

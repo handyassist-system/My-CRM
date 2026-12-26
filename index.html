@@ -2233,7 +2233,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-110';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-111';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -7666,7 +7666,7 @@ upgradeSheet.init({
   var PERIODS = {
     am: { label: '上午', times: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30'] },
     pm: { label: '下午', times: ['13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'] },
-    eve: { label: '晚上', times: ['18:30', '19:00', '19:30', '20:00'] }
+    eve: { label: '晚上', times: ['19:00', '19:30', '20:00'] }
   };
   var PRICE = { trial: 800, single: 2000 };
   function priceNow() {
@@ -8040,7 +8040,7 @@ upgradeSheet.init({
       priceBoxHtml() +
       '<div class="bq-box"><div class="bq-bt">開放的時段</div>' +
       '<div class="bq-sw"><div><div class="t">假日白天</div><div class="d">週六日、國定假日　上午＋下午</div></div><button class="bq-tg ' + (we ? 'on' : '') + '" onclick="BQ.toggle(\'weekendDay\',' + (we ? 'false' : 'true') + ')"></button></div>' +
-      '<div class="bq-sw"><div><div class="t">平日晚上</div><div class="d">週一至週五　18:30–20:00</div></div><button class="bq-tg ' + (ev ? 'on' : '') + '" onclick="BQ.toggle(\'weekdayEvening\',' + (ev ? 'false' : 'true') + ')"></button></div></div>' +
+      '<div class="bq-sw"><div><div class="t">平日晚上</div><div class="d">週一至週五　19:00 起</div></div><button class="bq-tg ' + (ev ? 'on' : '') + '" onclick="BQ.toggle(\'weekdayEvening\',' + (ev ? 'false' : 'true') + ')"></button></div></div>' +
       calBoxHtml() +
       '<div class="bq-box"><div class="bq-bt">國定假日與補班日</div><div style="font-size:14px;color:#2c3e50;margin:8px 0;line-height:1.7">' +
       (years.length ? years.map(function (y) { return y + ' 年：國定假日 <b>' + (hy[y] || 0) + '</b> 天、補班日 <b>' + (wy[y] || 0) + '</b> 天'; }).join('<br>') : '尚未匯入') +
