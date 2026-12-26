@@ -1,4 +1,4 @@
-// build 1009-116（CRM 勾選不跳動）；預約頁 1226-33 完成頁按鈕依身分分流
+// build 1009-116（CRM 勾選不跳動）；預約頁 1226-36 完成頁移除按鈕下小字
 // 客戶管理 Service Worker（智在生活 Standard：與其他 App 同一套）
 // 每次改這支 sw.js 本身時，把版本號 +1，舊快取才會被清掉
 const CACHE_NAME = 'crm-cache-v6';

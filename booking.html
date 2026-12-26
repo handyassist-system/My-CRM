@@ -130,8 +130,20 @@ label.chg input{width:22px;height:22px;accent-color:#2b6b4f}
 .done .linebtn,.done .addlink a.linebtn{border:2px solid #06c755;padding:14px 10px;line-height:1.4;min-height:56px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%}
 @media(max-width:350px){.done .nocard{gap:6px;padding:12px}.done .nocard b{font-size:18px;letter-spacing:0;min-width:0}.done .nocard .nolbl{font-size:13px}.done .nocard .cpbtn{padding:6px 10px}}
 .done .btnnote{margin:10px 2px 0;font-size:13px;line-height:1.6;color:#7a756c;text-align:left;text-wrap:pretty;line-break:strict;overflow-wrap:break-word}
+
+/* 1226-34：LINE 內建瀏覽器字級放大時的版面（標題不單字換行、編號卡不超出、按鈕早點進入畫面） */
+.done{padding:34px 18px 40px}
+.done .icon{width:56px;height:56px;font-size:30px;line-height:56px;margin:0 auto 6px}
+.done h2{font-size:clamp(20px,5.6vw,26px);text-wrap:balance;margin:6px 0 4px}
+.done .nocard{flex-wrap:wrap;row-gap:2px;padding:12px 14px}
+.done .nocard .nolbl{flex:0 0 100%;text-align:left;font-size:13px}
+.done .nocard b{flex:1 1 auto;min-width:0;font-size:clamp(20px,5.6vw,24px);letter-spacing:.5px}
+.done .nocard .cpbtn{flex:0 0 auto}
+.done .dnote p{text-wrap:balance}
+.done .cpok{display:none;margin:10px 0 0;padding:10px 12px;background:#e8f3ec;color:#1f6b45;border-radius:10px;font-size:14px;line-height:1.6;text-align:left;font-weight:700}
+.done .cpok.on{display:block}
 </style></head><body><main class="wrap">
-<section id="home"><div class="topbar"><h1>線上預約系統</h1><img src="booking-logo.jpg" alt="居家除塵蟎修繕服務"></div><img class="hero" src="booking-hero.jpg?v=1226-33" alt="真實到府服務照片"><div class="home"><p class="sub"><span class="service-line"><span class="service-area">服務地區：高雄市</span><br><span class="service-note"><span class="nw">假日白天、平日晚上（19:00 後）可預約</span><br><span class="nw">其他時間請透過 LINE 討論，</span><span class="nw">請提前 3 天預約</span></span></span></p>
+<section id="home"><div class="topbar"><h1>線上預約系統</h1><img src="booking-logo.jpg" alt="居家除塵蟎修繕服務"></div><img class="hero" src="booking-hero.jpg?v=1226-36" alt="真實到府服務照片"><div class="home"><p class="sub"><span class="service-line"><span class="service-area">服務地區：高雄市</span><br><span class="service-note"><span class="nw">假日白天、平日晚上（19:00 後）可預約</span><br><span class="nw">其他時間請透過 LINE 討論，</span><span class="nw">請提前 3 天預約</span></span></span></p>
 <div class="entries">
 <button class="entry" onclick="startTrial()"><span class="row"><span class="title">體驗服務</span><span class="price">NT$<span class="pr-trial">800</span>／間</span></span><span class="sub"><span class="limit">適用對象：新客戶（每戶限一次，可多間）</span><br>服務範圍：臥房除塵蟎（10坪內）<br>服務項目：雙人床墊×1、枕頭×2<br><span class="gift-label">贈送項目：臥房空氣淨化（含精油）</span><br><span class="paym">付款方式：服務當日現金付款</span><br><span class="paym" style="color:#1a1a1a">（如已服務過，請改選單次服務，謝謝。）</span></span></button>
 <button class="entry" onclick="startSingle()"><span class="row"><span class="title">單次服務</span><span class="price">NT$<span class="pr-single">2,000</span>／間</span></span><span class="sub"><span class="limit">適用對象：非合約客戶</span><br>服務範圍：臥房全面除塵蟎（10坪內）<br>服務項目：雙人床墊×1、枕頭×2、棉被×2、<br>臥房地板清潔、臥房空氣淨化（含精油）<br><span class="pick-label">✓ 任選 2 項：冷氣濾網、電風扇、窗簾、娃娃、抱枕</span><br><span class="paym">付款方式：服務當日現金付款</span></span></button>
@@ -157,10 +169,10 @@ label.chg input{width:22px;height:22px;accent-color:#2b6b4f}
 
 <section id="done" class="done hidden"><div class="icon">✓</div><h2>已收到您的預約申請</h2>
 <div class="nocard"><span class="nolbl">預約編號</span><b id="noTxt"></b><button type="button" class="cpbtn" id="cpBtn" onclick="copyNo()">複製</button></div>
-<div class="dnote"><p>請把編號傳到 LINE，我們確認後預約才成立。</p><p id="dPerk">新客戶完成 LINE 確認，另折 <span class="pr-line">100</span> 元。</p><p id="dPhone">忘了編號？<span class="nw">傳手機號碼也可以。</span></p></div>
+<div class="dnote"><p>請將編號傳至 LINE，確認後預約成立。</p><p id="dPerk"><span class="nw">新客戶完成 LINE 確認，</span><span class="nw">折抵 <span class="pr-line">100</span> 元。</span></p><p id="dPhone">若忘記預約號碼，<span class="nw">亦可改傳手機號碼。</span></p></div>
 <p class="addlink"><a class="linebtn outline" id="addBtn" href="https://line.me/R/ti/p/@807lozoz" target="_blank" rel="noopener" onclick="sendLine(1)">複製編號，加入 LINE 好友</a></p>
-<a class="linebtn" id="lineBtn" href="#" target="_blank" rel="noopener" onclick="sendLine()">已是好友，傳送編號到 LINE</a>
-<p class="btnnote" id="btnNote">加入後直接在 LINE 貼上送出，不用回這一頁。忘了編號沒關係，傳手機號碼也可以。</p>
+<a class="linebtn" id="lineBtn" href="#" target="_blank" rel="noopener" onclick="sendLine()">已是好友，傳送編號</a>
+<p class="cpok" id="cpOk" role="status"></p>
 <p class="cperr" id="cpErr" role="alert"></p>
 <div class="summary" id="doneSummary" style="text-align:left"></div>
 <img src="除塵蟎前貼心提醒.png" alt="除塵蟎前貼心提醒" style="width:100%;border-radius:16px;margin-top:18px">
@@ -373,10 +385,10 @@ function setDoneLinks(no,ty){
  var con=(ty==='contract'),nw=(ty==='trial'||(ty==='single'&&claims.first)); /* 新客戶：體驗，或單次且勾了「第一次預約單次服務」 */
  $('lineBtn').href='https://line.me/R/oaMessage/'+CFG.LINE_ID+'/?'+encodeURIComponent(lineMsg(no));
  var sh=function(id,on){var e=$(id);if(e)e.style.display=on?'':'none'};
- sh('dPerk',nw);sh('dPhone',con);sh('btnNote',!con);
+ sh('dPerk',nw);
  var al=document.querySelector('#done .addlink');if(al)al.style.display=con?'none':'';
- $('lineBtn').textContent=con?'傳送編號到 LINE':'已是好友，傳送編號到 LINE';
- $('cpErr').className='cperr';$('cpErr').textContent='';
+ $('lineBtn').textContent=con?'傳送編號到 LINE':'已是好友，傳送編號';
+ $('cpErr').className='cperr';$('cpErr').textContent='';$('cpOk').className='cpok';
  $('noTxt').textContent=no}
 /* 複製：先用同步的 execCommand（跳轉前一定完成），再補呼叫 clipboard API；都失敗才顯示提示 */
 function copyText(t,onFail,onOk){
@@ -387,11 +399,12 @@ function copyText(t,onFail,onOk){
   return}
  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){if(onOk)onOk()},function(){onFail()});return}}catch(e){}
  onFail()}
-function copyFail(){var e=$('cpErr');e.textContent='複製沒有成功。請按編號卡旁邊的「複製」按鈕，或到 LINE 直接傳手機號碼。';e.className='cperr on'}
+function copyFail(){var e=$('cpErr');e.textContent='複製失敗，請按「複製」鈕，或改傳手機號碼。';e.className='cperr on'}
 function copyOk(){var e=$('cpErr');e.className='cperr';e.textContent=''}
+function copyDone(){copyOk();var o=$('cpOk');o.textContent='✓ 已複製，請至 LINE 貼上送出。';o.className='cpok on'}
 function copyNo(){var b=$('cpBtn');
  copyText($('noTxt').textContent,copyFail,function(){copyOk();b.textContent='已複製';setTimeout(function(){b.textContent='複製'},1800)})}
-function sendLine(){copyText(lineMsg($('noTxt').textContent),copyFail,copyOk)}
-if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-33）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
+function sendLine(){copyText(lineMsg($('noTxt').textContent),function(){$('cpOk').className='cpok';copyFail()},copyDone)}
+if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-36）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
 loadPub();
 </script></body></html>
