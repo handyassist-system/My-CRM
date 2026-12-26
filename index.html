@@ -854,6 +854,8 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
 .bq-cd.rd b{color:#c0392b!important}.bq-cd.rd.off b{color:#d98a80!important}.bq-cd.rd.past b{color:#e5b5ae!important}
 .bq-dec{margin-top:16px;background:#f3f4f5;border-radius:10px;padding:10px 12px}.bq-dec summary{font-weight:700;font-size:14px;color:#566573;cursor:pointer}.bq-drow{font-size:13px;color:#566573;line-height:1.7;padding:8px 0;border-top:1px solid #e1e4e7;margin-top:8px}
 
+.bq-dx{text-align:right;margin-top:2px}.bq-dx button{background:none;border:1px solid #d5a4a0;color:#b03a2e;border-radius:8px;padding:3px 12px;font-size:12.5px;font-weight:600}
+
 </style>
 </head>
 <body>
@@ -2233,7 +2235,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-111';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-112';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -7704,6 +7706,41 @@ upgradeSheet.init({
   }
   function digits(p) { var d = String(p == null ? '' : p).replace(/[\s\-().]/g, ''); if (d.indexOf('+886') === 0) d = '0' + d.slice(4); else if (d.indexOf('886') === 0 && d.length >= 11) d = '0' + d.slice(3); return d; }
 
+  /* ---------- 時段對帳：預約被取消、刪除後，把預約頁上「已被預約」的時段放開 ----------
+     只放開「雲端預約資料裡找不到有效預約」的未來時段；讀不到雲端預約資料時什麼都不做。 */
+  function perOfTime(t) {
+    var p = periodOf(t); if (p) return p;
+    var h = parseInt(String(t || '').slice(0, 2), 10), m = parseInt(String(t || '').slice(3, 5), 10) || 0;
+    if (isNaN(h)) return null;
+    var x = h * 60 + m; return x < 720 ? 'am' : (x < 1110 ? 'pm' : 'eve');
+  }
+  async function reconcileTaken() {
+    try {
+      if (!adminOn() || !S.loaded || S.recBusy) return;
+      if (Date.now() - (S.recAt || 0) < 60000) return;
+      var tk = S.taken || {}, today = twToday();
+      var keys = Object.keys(tk).filter(function (k) { return tk[k] && k.slice(0, 10) >= today; });
+      if (!keys.length) return;
+      if (typeof FB_KEY === 'undefined' || !FB_KEY) return;
+      S.recBusy = true; S.recAt = Date.now();
+      var snap = await rdb(FB_KEY + '/bookings').once('value'), v = snap.val();
+      if (v == null) v = [];
+      if (typeof v !== 'object') return;
+      var list = Array.isArray(v) ? v : Object.keys(v).map(function (k) { return v[k]; });
+      var busy = {};
+      list.forEach(function (b) {
+        if (!b || b.status === '已取消' || !b.bookingDate) return;
+        var p = perOfTime(b.bookingTime); if (p) busy[b.bookingDate + '_' + p] = 1;
+      });
+      var up = {}, n = 0;
+      keys.forEach(function (k) { if (!busy[k]) { up[k] = null; n++; } });
+      if (!n) return;
+      await rdb(PUB + '/taken').update(up);
+      Object.keys(up).forEach(function (k) { delete S.taken[k]; });
+      if (S.pageOn) { try { renderList(); } catch (e) {} }
+    } catch (e) { /* 對帳失敗就維持原狀，不打擾 */ }
+    finally { S.recBusy = false; }
+  }
   /* ---------- 讀取 ---------- */
   function load() {
     if (!adminOn() || S.busy) return Promise.resolve();
@@ -7718,6 +7755,7 @@ upgradeSheet.init({
     }).catch(function () { S.err = '讀取失敗'; }).then(function () {
       S.busy = false; renderEntry(); if (S.pageOn) renderList();
       if (S.stale) { S.stale = false; return load(); }
+      reconcileTaken();
     });
   }
   function sorted() {
@@ -7859,7 +7897,7 @@ upgradeSheet.init({
       h += '<details class="bq-dec"><summary>無法安排紀錄（' + s.declined.length + '）</summary>';
       s.declined.forEach(function (r) {
         var dd = r.declinedAt ? new Date(r.declinedAt + 8 * 3600000).toISOString().slice(5, 10).replace('-', '/') : '';
-        h += '<div class="bq-drow"><b>' + esc(r.name) + '</b>　' + esc(r.phone) + '<br>原預約 ' + md(r.date) + ' ' + esc(r.time) + '・' + (TYPE_LABEL[r.type] || '') + '<br>原因：' + (r.declineReason ? esc(r.declineReason) : '未填') + (dd ? '（' + dd + ' 結案）' : '') + '</div>';
+        h += '<div class="bq-drow"><b>' + esc(r.name) + '</b>　' + esc(r.phone) + '<br>原預約 ' + md(r.date) + ' ' + esc(r.time) + '・' + (TYPE_LABEL[r.type] || '') + '<br>原因：' + (r.declineReason ? esc(r.declineReason) : '未填') + (dd ? '（' + dd + ' 結案）' : '') + '<div class="bq-dx"><button type="button" onclick="BQ.delDec(\'' + esc(r.no) + '\')">刪除</button></div></div>';
       });
       h += '</details>';
     }
@@ -8013,6 +8051,17 @@ upgradeSheet.init({
       toast('已複製，這筆已結案');
       BQ.closeSheet(); renderEntry(); renderList();
     } catch (e) { toast('訊息已複製，但結案沒有存成功，請檢查網路後再按一次', 4500); }
+  }
+  async function delDec(no) {
+    var r = (S.declined || []).filter(function (x) { return x.no === no; })[0]; if (!r) return;
+    var ok = await confirmDialog({ message: '確定刪除「' + (r.name || '') + '」這筆無法安排紀錄嗎？\n只會刪掉這筆紀錄，不影響客戶和預約。此操作無法復原。', okText: '刪除', accent: '#c0392b' });
+    if (!ok) return;
+    try {
+      S.ver = (S.ver || 0) + 1;
+      await rdb(REQ + '/' + no).remove();
+      S.declined = (S.declined || []).filter(function (x) { return x.no !== no; });
+      toast('已刪除這筆紀錄'); renderEntry(); renderList();
+    } catch (e) { toast('沒有刪成功，請檢查網路後再試', 3500); }
   }
   async function setLine(no, v) {
     var r = find(no); if (!r) return;
@@ -8312,7 +8361,7 @@ upgradeSheet.init({
     open: function () { ensurePage(); S.pageOn = true; $('bq-page').classList.add('on'); renderList(); load(); },
     close: function () { S.pageOn = false; var p = $('bq-page'); if (p) p.classList.remove('on'); BQ.closeSheet(); renderEntry(); },
     closeSheet: function () { var o = $('bq-ov'); if (o) o.classList.remove('on'); },
-    refresh: load, confirm: openConfirm, doConfirm: doConfirm, decline: openDecline, markDeclined: markDeclined, line: setLine,
+    refresh: load, reconcile: reconcileTaken, confirm: openConfirm, doConfirm: doConfirm, decline: openDecline, markDeclined: markDeclined, delDec: delDec, line: setLine,
     copy: function () { copyText($('bq-msgtxt').textContent).then(function (ok) { toast(ok ? '已複製' : '複製失敗，請長按文字手動複製', 2500); }); },
     afterDone: afterDone, markPaid: markPaid, doneClose: doneClose, copyTmr: copyTmr, perkLine: perkLine, openSettings: openSettings, savePrice: savePrice, calNav: calNav, pickDay: pickDay, pickTg: pickTg, saveDay: saveDay, toggle: toggle, addClosed: addClosed, delClosed: delClosed, importHol: importHol,
     _S: S, _analyze: analyze, _calc: calc, _parseHol: parseHol, _warn: warnings
