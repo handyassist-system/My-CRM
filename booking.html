@@ -286,7 +286,7 @@ function upd(){var e=est(),b=$('pricebox');if(b&&e)b.innerHTML=priceRows(e);var 
 /* ---------- 下一步／送出 ---------- */
 function next(){var s=steps()[step];$('err').textContent='';
  if(s==='rooms'){if(type==='single'){picks=[].slice.call(document.querySelectorAll('.pick:checked')).map(function(x){return x.value});if(picks.length!==2)return $('err').textContent='請選擇 2 項任選項目'}else picks=[]}
- if(s==='datetime'){if(!date)return $('err').textContent='請選擇日期';if(!time)return $('err').textContent='請選擇開始時間'}
+ if(s==='datetime'){if(!date)return $('err').textContent='請先選日期';if(!time)return $('err').textContent='請選開始時間'}
  if(s==='info'){syncInfo();if($('area'))info.area=$('area').value;var n=info.name.trim(),p=info.phone.replace(/[\s\-().]/g,'');
   if(!n)return $('err').textContent='請填寫姓名';
   if(type==='trial'&&!claims.trialAck)return $('err').textContent='請先勾選「我是新客戶（首次體驗）」';
@@ -320,6 +320,6 @@ function showDone(d){
  $('lineBtn').href='https://line.me/R/oaMessage/'+CFG.LINE_ID+'/?'+encodeURIComponent('預約編號 '+d.no);
  var lp=document.querySelector('.lineperk');if(lp)lp.style.display=(type==='contract')?'none':'';
  show('done')}
-if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-18）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
+if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-19）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
 loadPub();
 </script></body></html>
