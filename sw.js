@@ -1,4 +1,4 @@
-// build 1009-116（CRM 勾選不跳動）；預約頁 1226-36 完成頁移除按鈕下小字
+// build 1009-117（CRM 確認訊息：第一次客戶帶「服務前提醒」連結）；預約頁 1226-42 文字統一
 // 客戶管理 Service Worker（智在生活 Standard：與其他 App 同一套）
 // 每次改這支 sw.js 本身時，把版本號 +1，舊快取才會被清掉
 const CACHE_NAME = 'crm-cache-v6';

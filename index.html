@@ -2235,7 +2235,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-116';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-117';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -7985,11 +7985,13 @@ upgradeSheet.init({
     var s = validYmd(ds) ? slotState(ds, per) : '';
     $('bq-closenote').innerHTML = '按下確認後，' + (validYmd(ds) ? md(ds) : '') + ' ' + PERIODS[per].label + '時段會關閉，其他客人無法再預約。' + (s ? '<br>⚠ ' + esc(s) : '');
   }
-  function buildMsg(r, bk, client, amt) {
+  var REMIND_URL = 'https://handyassist-system.github.io/My-CRM/reminder.html';
+  function buildMsg(r, bk, client, amt, firstTime) {
     var addr = bk.address || (client && client.address) || '';
     var L = [r.name + '您好，已為您安排好除塵蟎服務：', '日期：' + md(bk.bookingDate).replace(/（.*）/, function (m) { return m; }), '時間：' + bk.bookingTime + ' 開始，預計約 ' + bk.serviceHours + ' 小時', '房間數：' + (r.rooms || 1) + ' 間'];
     if (addr) L.push('地址：' + addr);
     L.push(r.type === 'contract' ? '本次扣合約 ' + bk.serviceHours + ' 小時，無需另外付費' : '費用：' + fmt(amt) + '，服務當日現金付款');
+    if (firstTime) L.push('', '服務前提醒（第一次服務請先閱讀）：' + REMIND_URL, '');
     L.push('如需調整，請隨時告訴我們，謝謝您。');
     return L.join('\n');
   }
@@ -8043,7 +8045,7 @@ upgradeSheet.init({
       S.list = S.list.filter(function (x) { return x.no !== r.no; });
       try { updateAllTabs(); } catch (e) {}
       renderEntry(); renderList();
-      var msg = buildMsg(r, bk, client, amt);
+      var msg = buildMsg(r, bk, client, amt, a.isNew && r.type !== 'contract');
       sheet('<div class="bq-sh"><b>✅ 已確認 ' + esc(r.no) + '</b><span onclick="BQ.closeSheet()">✕</span></div>' +
         '<div class="bq-sm" style="line-height:1.7;margin-bottom:12px">已建立' + (existing ? '' : '預約') + '，' + md(ds) + ' ' + PERIODS[per].label + '時段已關閉。<br>請複製下面訊息，傳給客人：</div><div class="bq-msg" id="bq-msgtxt">' + esc(msg) + '</div>' +
         '<div class="bq-btns"><button class="p" onclick="BQ.copy()">📋 複製訊息</button><a class="s" style="display:flex;align-items:center;justify-content:center;border:1px solid #bdc3c7;border-radius:10px;text-decoration:none;color:#34495e;font-weight:700;font-size:14px" href="' + esc(smsHref(r.phone, msg)) + '">💬 傳簡訊</a></div>');
