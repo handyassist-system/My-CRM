@@ -89,7 +89,7 @@ label.chg input{width:22px;height:22px;accent-color:#2b6b4f}
 
 .pr-trial,.pr-single,.pr-line,.pr-first{display:inline!important;margin:0!important;line-height:inherit!important}
 </style></head><body><main class="wrap">
-<section id="home"><div class="topbar"><h1>線上預約系統</h1><img src="booking-logo.jpg" alt="居家除塵蟎修繕服務"></div><img class="hero" src="booking-hero.jpg" alt="乾淨明亮的臥室"><div class="home"><p class="sub"><span class="service-line"><span class="service-area">服務地區：高雄市</span><br><span class="service-note"><span class="nw">開放預約時段：假日白天、</span><span class="nw">平日晚上（19:00 後），</span><span class="nw">其他時間請透過 LINE 討論</span><br><span class="nw">請提前 3 天預約</span></span></span></p>
+<section id="home"><div class="topbar"><h1>線上預約系統</h1><img src="booking-logo.jpg" alt="居家除塵蟎修繕服務"></div><img class="hero" src="booking-hero.jpg" alt="乾淨明亮的臥室"><div class="home"><p class="sub"><span class="service-line"><span class="service-area">服務地區：高雄市</span><br><span class="service-note"><span class="nw">假日白天、平日晚上（19:00 後）可預約</span><br><span class="nw">其他時間請透過 LINE 討論，</span><span class="nw">請提前 3 天預約</span></span></span></p>
 <div class="entries">
 <button class="entry" onclick="startTrial()"><span class="row"><span class="title">體驗服務</span><span class="price">NT$<span class="pr-trial">800</span>／間</span></span><span class="sub"><span class="limit">適用對象：新客戶（每戶限一次，可多間）</span><br>服務範圍：臥房除塵蟎（10坪內）<br>服務項目：雙人床墊×1、枕頭×2<br><span class="gift-label">贈送項目：臥房空氣淨化（含精油）</span><br><span class="paym">付款方式：服務當日現金付款</span><br><span class="paym" style="color:#1a1a1a">（如已服務過，請改選單次服務，謝謝。）</span></span></button>
 <button class="entry" onclick="startSingle()"><span class="row"><span class="title">單次服務</span><span class="price">NT$<span class="pr-single">2,000</span>／間</span></span><span class="sub"><span class="limit">適用對象：非合約客戶</span><br>服務範圍：臥房全面除塵蟎（10坪內）<br>服務項目：雙人床墊×1、枕頭×2、棉被×2、<br>臥房地板清潔、臥房空氣淨化（含精油）<br><span class="pick-label">✓ 任選 2 項：冷氣濾網、電風扇、窗簾、娃娃、抱枕</span><br><span class="paym">付款方式：服務當日現金付款</span></span></button>
@@ -318,6 +318,6 @@ function showDone(d){
  $('doneSummary').innerHTML='<b>預約編號 '+esc(d.no)+'</b>'+summaryHtml()+(e?'<div class="pricebox" style="margin:12px 0 0;padding:2px 0;background:none">'+priceRows(e)+'</div>'+(type==='single'?'<div style="font-size:13px;color:#7a756c;margin-top:8px">折扣將於現場確認後折抵。</div>':'')+'':'<div class="note" style="margin:12px 0 0"><span style="white-space:nowrap">合約內服務，無需另外付費。</span></div>');
  $('lineBtn').href='https://line.me/R/oaMessage/'+CFG.LINE_ID+'/?'+encodeURIComponent('預約編號 '+d.no);
  show('done')}
-if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-13）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
+if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-14）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
 loadPub();
 </script></body></html>
