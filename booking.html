@@ -90,6 +90,9 @@ label.chg input{width:22px;height:22px;accent-color:#2b6b4f}
 .pr-trial,.pr-single,.pr-line,.pr-first{display:inline!important;margin:0!important;line-height:inherit!important}
 
 .copyright{margin:26px 0 8px;text-align:center;font-size:12px;line-height:1.7;color:#a39a8b}
+
+/* 1226-22：首頁三張卡片的說明文字，放不下時（例如 LINE 內建瀏覽器字比較大）自動換行，不再被切掉；其餘樣子與原本完全相同 */
+.entry .sub{white-space:normal!important;overflow-wrap:anywhere;word-break:keep-all}
 </style></head><body><main class="wrap">
 <section id="home"><div class="topbar"><h1>線上預約系統</h1><img src="booking-logo.jpg" alt="居家除塵蟎修繕服務"></div><img class="hero" src="booking-hero.jpg" alt="乾淨明亮的臥室"><div class="home"><p class="sub"><span class="service-line"><span class="service-area">服務地區：高雄市</span><br><span class="service-note"><span class="nw">假日白天、平日晚上（19:00 後）可預約</span><br><span class="nw">其他時間請透過 LINE 討論，</span><span class="nw">請提前 3 天預約</span></span></span></p>
 <div class="entries">
@@ -323,6 +326,6 @@ function showDone(d){
  $('lineBtn').href='https://line.me/R/oaMessage/'+CFG.LINE_ID+'/?'+encodeURIComponent('預約編號 '+d.no);
  var lp=document.querySelector('.lineperk');if(lp)lp.style.display=(type==='contract')?'none':'';
  show('done')}
-if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-21）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
+if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-22）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
 loadPub();
 </script></body></html>
