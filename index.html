@@ -2235,7 +2235,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-114';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-115';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -7868,7 +7868,7 @@ upgradeSheet.init({
       info.push(a.isNew ? '✔ 電話比對：無舊紀錄（新客戶）' : '電話比對：已有 ' + a.any + ' 筆紀錄（' + esc(a.client.clientName) + '）');
       var c = calc(r, a, !!r.lineSent);
       info.push('預估 ' + fmt(c.base) + (c.items.length ? '，' + c.items.join('、') + ' → ' + fmt(c.total) : ''));
-      if (a.isNew && !r.lineSent && (r.type === 'trial' || r.type === 'single')) info.push('新客 LINE 折 ' + priceNow().line + '：客人傳 LINE 後勾選下方「LINE 已傳編號」才會折');
+      if (a.isNew && !r.lineSent && (r.type === 'trial' || r.type === 'single')) info.push('新客 LINE 折 ' + priceNow().line + '：客人傳 LINE 後勾選下方「LINE 已傳編號或手機」才會折');
     }
     var when = md(r.date) + ' ' + esc(r.time) + '–' + endTime(r.time, r.rooms);
     var h = '<div class="bq-card' + (late ? ' old' : '') + '"><div class="bq-top"><b>' + esc(r.no) + '</b><span class="bq-tag ' + cls + '">' + tag + '</span></div>' +
@@ -7879,7 +7879,7 @@ upgradeSheet.init({
       (r.notes ? '<div class="bq-sm">需求：' + esc(r.notes) + '</div>' : '') +
       (r.picks && r.picks.length ? '<div class="bq-sm">任選：' + r.picks.map(esc).join('、') + '</div>' : '') +
       ((info.length || w.length) ? '<div class="bq-info">' + info.map(esc).join('<br>') + (w.length ? (info.length ? '<br>' : '') + w.map(function (x) { return '<span class="bq-warn">⚠ ' + esc(x) + '</span>'; }).join('<br>') : '') + '</div>' : '') +
-      '<label class="bq-chk"><input type="checkbox" ' + (r.lineSent ? 'checked' : '') + ' onchange="BQ.line(\'' + esc(r.no) + '\',this.checked)"> LINE 已傳編號</label>' +
+      '<label class="bq-chk"><input type="checkbox" ' + (r.lineSent ? 'checked' : '') + ' onchange="BQ.line(\'' + esc(r.no) + '\',this.checked)"> LINE 已傳編號或手機</label>' +
       '<div class="bq-btns">' +
       '<button class="p" onclick="BQ.confirm(\'' + esc(r.no) + '\')">確認預約</button><button class="s" onclick="BQ.decline(\'' + esc(r.no) + '\')">無法安排</button>' +
       '<a class="i" style="display:flex;align-items:center;justify-content:center;border:1px solid #bdc3c7;border-radius:10px;background:#fff;text-decoration:none;width:44px" href="tel:' + esc(digits(r.phone)) + '">📞</a>' +
