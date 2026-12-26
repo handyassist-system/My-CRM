@@ -1,4 +1,4 @@
-// build 1009-115（勾選框改成「LINE 已傳編號或手機」）；預約頁 1226-28 完成頁改版
+// build 1009-116（勾「LINE 已傳」後卡片原地不跳，重新進入才重排）；預約頁 1226-28
 // 客戶管理 Service Worker（智在生活 Standard：與其他 App 同一套）
 // 每次改這支 sw.js 本身時，把版本號 +1，舊快取才會被清掉
 const CACHE_NAME = 'crm-cache-v6';

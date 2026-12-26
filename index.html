@@ -2235,7 +2235,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-115';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-116';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -7761,6 +7761,10 @@ upgradeSheet.init({
   function sorted() {
     var p = S.list.filter(function (x) { return x.status === 'pending'; }), r = (S.declined || []).slice();
     p.sort(function (a, b) { return (b.lineSent ? 1 : 0) - (a.lineSent ? 1 : 0) || (a.createdAt || 0) - (b.createdAt || 0); });
+    if (S.freeze) { /* 勾選後暫時固定順序，重新進入此頁才重新排序；新進來的排最後 */
+      var fz = S.freeze, ix = function (x) { var i = fz.indexOf(x.no); return i < 0 ? 99999 : i; };
+      p.sort(function (a, b) { return ix(a) - ix(b); });
+    }
     r.sort(function (a, b) { return (b.declinedAt || 0) - (a.declinedAt || 0); });
     return { pending: p, declined: r };
   }
@@ -8089,6 +8093,7 @@ upgradeSheet.init({
   }
   async function setLine(no, v) {
     var r = find(no); if (!r) return;
+    if (!S.freeze) S.freeze = sorted().pending.map(function (x) { return x.no; });
     S.ver = (S.ver || 0) + 1;
     try { await rdb(REQ + '/' + no + '/lineSent').set(!!v); r.lineSent = !!v; renderList(); }
     catch (e) { toast('沒有存到，請檢查網路後再勾一次', 3000); renderList(); }
@@ -8382,7 +8387,7 @@ upgradeSheet.init({
 
   /* ---------- 對外 ---------- */
   var BQ = window.BQ = {
-    open: function () { ensurePage(); S.pageOn = true; $('bq-page').classList.add('on'); renderList(); load(); },
+    open: function () { S.freeze = null; ensurePage(); S.pageOn = true; $('bq-page').classList.add('on'); renderList(); load(); },
     close: function () { S.pageOn = false; var p = $('bq-page'); if (p) p.classList.remove('on'); BQ.closeSheet(); renderEntry(); },
     closeSheet: function () { var o = $('bq-ov'); if (o) o.classList.remove('on'); },
     refresh: load, reconcile: reconcileTaken, confirm: openConfirm, setMode: setMode, doConfirm: doConfirm, decline: openDecline, markDeclined: markDeclined, delDec: delDec, line: setLine,
