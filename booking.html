@@ -188,6 +188,7 @@ function est(){
  return {original:o,discount:d,total:o-d}}
 function priceRows(e){
  if(type==='trial')return '<div class="pr"><span>體驗價</span><b>'+fmt(e.total)+'</b></div>';
+ if(!e.discount)return '<div class="pr"><span>總價</span><b>'+fmt(e.total)+'</b></div>';
  return '<div class="pr"><span>'+(type==='trial'?'體驗價':'原價')+'</span><span>'+fmt(e.original)+'</span></div>'+
   '<div class="pr"><span>折扣金額（預估）</span><span'+(e.discount?' class="minus"':'')+'>'+(e.discount?'－':'')+fmt(e.discount)+'</span></div>'+
   '<div class="pr"><span>總價</span><b>'+fmt(e.total)+'</b></div>'}
@@ -208,7 +209,7 @@ function render(){var s=steps()[step];
   if(type==='contract')h+='<div class="summary" style="margin-top:20px">扣合約次數<br><b>'+rooms+' 次</b><br><span class="paym">每間 1 次</span></div>';
   if(type!=='contract')h+='<div class="summary" style="margin-top:20px">'+(type==='trial'?'體驗價':'原價')+'<br><b>'+fmt(PRICE[type]*rooms)+'</b><br><span class="paym">服務當日現金付款</span></div>';
   $('body').innerHTML=h}
- if(s==='datetime'){setHead('選擇日期和時間','<span class="nw">請選擇日期與開始時間。</span>');renderDatetime()}
+ if(s==='datetime'){setHead('選擇日期和時間','<span class="nw">請先選日期，再選開始時間。</span>');renderDatetime()}
  if(s==='info'){setHead('填寫資料','<span class="nw">請留下聯絡資料，</span><span class="nw">以便我們與您確認服務細節。</span>');
   $('body').innerHTML='<form id="infoForm" autocomplete="on" onsubmit="return false"><label for="name">姓名 <small>必填</small></label><input type="text" id="name" name="name" maxlength="30" value="'+esc(info.name)+'" oninput="info.name=this.value" onchange="info.name=this.value" placeholder="請填姓名" autocomplete="name">'+
   (type==='trial'?'<label class="chk" style="margin-top:12px"><input id="trialAck" type="checkbox" '+(claims.trialAck?'checked':'')+' onchange="claims.trialAck=this.checked"><span><b>我是新客戶（首次體驗）</b></span></label>':'')+
@@ -243,9 +244,9 @@ function renderDatetime(){
  renderTimes()}
 function retryPub(){pubState='idle';renderDatetime()}
 function calMove(n){var m=cal.m+n,y=cal.y;if(m<1){m=12;y--}if(m>12){m=1;y++}cal={y:y,m:m};renderDatetime()}
-function pickDate(ds){date=ds;time='';renderDatetime()}
+function pickDate(ds){date=ds;time='';$('err').textContent='';renderDatetime()}
 function renderTimes(){var box=$('times');if(!box)return;
- if(!date){box.innerHTML='<p class="hint" style="margin-top:18px">請先選日期</p>';return}
+ if(!date){box.innerHTML='';return}
  var cfg=(pub&&pub.config)||{},tk=(pub&&pub.taken)||{},ps=openPeriods(date);
  if(!ps.length){date='';time='';box.innerHTML='<p class="hint">此日期已無法預約，請重新選擇。</p>';return}
  var all=periodsFor(date,cfg);
@@ -257,7 +258,7 @@ function renderTimes(){var box=$('times');if(!box)return;
   else h+='<label style="margin-top:12px">'+PERIODS[p].label+'</label>';
   h+='<div class="times">'+PERIODS[p].times.map(function(t){return '<button type="button" class="'+(on&&time===t?'on':'')+'"'+(on?' onclick="pickTime(\''+t+'\')"':' disabled')+'>'+t+'</button>'}).join('')+'</div>'});
  box.innerHTML=h}
-function pickTime(t){time=t;renderTimes()}
+function pickTime(t){time=t;$('err').textContent='';renderTimes()}
 
 /* ---------- 確認頁 ---------- */
 function summaryHtml(){
@@ -278,9 +279,9 @@ function renderConfirm(){
  var h='<div class="summary">'+summaryHtml()+'</div>';
  if(type==='single')h+='<label class="chk"><input id="cFirst" type="checkbox" '+(claims.first?'checked':'')+' onchange="claims.first=this.checked;upd()"><span><b>我是第一次預約單次服務</b><small class="sm">首次單次服務折 '+DISC.first+' 元。</small></span></label>';
  if(type!=='contract')h+='<div class="pricebox" id="pricebox"></div>';
- h+='<div class="fine">'+(type==='single'?'<p>折扣將於現場確認後折抵。</p>':type==='trial'?'':'<p>合約內服務，無需另外付費。</p>')+'<p>您提供的姓名、電話與地址，僅用於預約確認及到府服務聯繫，不會作為其他用途。</p></div>';
+ h+='<div class="fine">'+(type==='single'?'<p id="discNote"'+(est().discount>0?'':' style="display:none"')+'>折扣將於現場確認後折抵。</p>':type==='trial'?'':'<p>合約內服務，無需另外付費。</p>')+'<p>您提供的姓名、電話與地址，僅用於預約確認及到府服務聯繫，不會作為其他用途。</p></div>';
  $('body').innerHTML=h;upd()}
-function upd(){var e=est(),b=$('pricebox');if(b&&e)b.innerHTML=priceRows(e)}
+function upd(){var e=est(),b=$('pricebox');if(b&&e)b.innerHTML=priceRows(e);var dn=$('discNote');if(dn&&e)dn.style.display=e.discount>0?'':'none'}
 
 /* ---------- 下一步／送出 ---------- */
 function next(){var s=steps()[step];$('err').textContent='';
@@ -315,9 +316,10 @@ async function submit(){
 /* ---------- 完成頁 ---------- */
 function showDone(d){
  var e=d.est&&d.est.original!=null?d.est:null;
- $('doneSummary').innerHTML='<b>預約編號 '+esc(d.no)+'</b>'+summaryHtml()+(e?'<div class="pricebox" style="margin:12px 0 0;padding:2px 0;background:none">'+priceRows(e)+'</div>'+(type==='single'?'<div style="font-size:13px;color:#7a756c;margin-top:8px">折扣將於現場確認後折抵。</div>':'')+'':'<div class="note" style="margin:12px 0 0"><span style="white-space:nowrap">合約內服務，無需另外付費。</span></div>');
+ $('doneSummary').innerHTML='<b>預約編號 '+esc(d.no)+'</b>'+summaryHtml()+(e?'<div class="pricebox" style="margin:12px 0 0;padding:2px 0;background:none">'+priceRows(e)+'</div>'+(type==='single'&&e.discount>0?'<div style="font-size:13px;color:#7a756c;margin-top:8px">折扣將於現場確認後折抵。</div>':'')+'':'<div class="note" style="margin:12px 0 0"><span style="white-space:nowrap">合約內服務，無需另外付費。</span></div>');
  $('lineBtn').href='https://line.me/R/oaMessage/'+CFG.LINE_ID+'/?'+encodeURIComponent('預約編號 '+d.no);
+ var lp=document.querySelector('.lineperk');if(lp)lp.style.display=(type==='contract')?'none':'';
  show('done')}
-if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-14）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
+if(DEMO){var rb=document.createElement('div');rb.className='demo';rb.textContent='預覽模式（版本 1226-18）：資料為示範，不會真的送出';document.body.insertBefore(rb,document.body.firstChild)}
 loadPub();
 </script></body></html>
