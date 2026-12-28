@@ -2236,7 +2236,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-120';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-121';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -7738,6 +7738,14 @@ upgradeSheet.init({
       if (typeof v !== 'object') return true;
       var list = Array.isArray(v) ? v : Object.keys(v).map(function (k) { return v[k]; });
       var busy = {}, need = {};
+      /* 1009-121：雲端已有預約的申請就是處理過了，從待確認清單收起來 */
+      var left = S.list.filter(function (x) { return list.some(function (b) { return b && b.requestNo === x.no; }); });
+      if (left.length) {
+        S.doneNo = S.doneNo || {};
+        left.forEach(function (x) { S.doneNo[x.no] = 1; closeReq(x.no); });
+        S.list = S.list.filter(function (x) { return !S.doneNo[x.no]; });
+        renderEntry(); if (S.pageOn) renderList();
+      }
       list.forEach(function (b) {
         if (!b || b.status === '已取消' || !b.bookingDate) return;
         var p = perOfTime(b.bookingTime); if (!p) return;
@@ -7791,7 +7799,7 @@ upgradeSheet.init({
     return Promise.all([rdb(REQ).once('value'), rdb(PUB + '/config').once('value'), rdb(PUB + '/taken').once('value')]).then(function (r) {
       var o = r[0].val() || {};
       var all = Object.keys(o).map(function (k) { var x = o[k] || {}; x.no = x.no || k; return x; });
-      S.list = all.filter(function (x) { return x.status === 'pending'; });
+      S.list = all.filter(function (x) { return x.status === 'pending' && !(S.doneNo && S.doneNo[x.no]); });
       S.declined = all.filter(function (x) { return x.status === 'declined'; });
       if (ver !== (S.ver || 0)) { S.stale = true; return; }   // 讀的途中你剛好操作過，這份資料可能是舊的，丟掉重讀
       S.config = r[1].val() || {}; S.taken = r[2].val() || {}; S.loaded = true; S.err = '';
@@ -8042,6 +8050,12 @@ upgradeSheet.init({
     var v = (await rdb(FB_KEY + '/bookings').once('value')).val() || {};
     return Object.keys(v).some(function (k) { return v[k] && v[k].requestNo === no; });
   }
+  /* 1009-121：先試著刪除申請；雲端不允許刪除時，改標記為已確認。兩種都不行就只在畫面上隱藏 */
+  async function closeReq(no) {
+    try { await rdb(REQ + '/' + no).remove(); return true; } catch (e) { console.warn('申請刪除被拒', e && (e.code || e.message)); }
+    try { await rdb(REQ + '/' + no).update({ status: 'confirmed' }); return true; } catch (e) { console.warn('申請標記被拒', e && (e.code || e.message)); }
+    return false;
+  }
   async function doConfirm() {
     var r = effReq(find(S.cur && S.cur.no)); if (!r || S.working) return;
     var addrEl = $('bq-addr'); if (addrEl && addrEl.value.trim()) r = Object.assign({}, r, { address: addrEl.value.trim() });
@@ -8093,15 +8107,18 @@ upgradeSheet.init({
       }
       /* 1009-118：雲端真的查得到這筆預約，才可以刪除申請；查不到就保留申請 */
       if (!(await bookingInCloud(r.no))) throw new Error('save');
-      if (per) { await rdb(PUB + '/taken/' + ds + '_' + per).set(true); S.taken[ds + '_' + per] = true; }
+      var slotOk = true;   // 1009-121：時段沒關成功也不擋確認，改在畫面上明講
+      if (per) { var tkUp = {}; tkUp[ds + '_' + per] = true; try { await rdb(PUB + '/taken').update(tkUp); S.taken[ds + '_' + per] = true; } catch (e) { slotOk = false; } }
       S.ver = (S.ver || 0) + 1;
-      await rdb(REQ + '/' + r.no).remove();
+      /* 1009-121：走到這裡預約已確定存好，申請移除失敗也不該擋住確認訊息 */
+      S.doneNo = S.doneNo || {}; S.doneNo[r.no] = 1;
+      await closeReq(r.no);
       S.list = S.list.filter(function (x) { return x.no !== r.no; });
       try { updateAllTabs(); } catch (e) {}
       renderEntry(); renderList();
       var msg = buildMsg(r, bk, client, amt, a.isNew && r.type !== 'contract');
       sheet('<div class="bq-sh"><b>✅ 已確認 ' + esc(r.no) + '</b><span onclick="BQ.closeSheet()">✕</span></div>' +
-        '<div class="bq-sm" style="line-height:1.7;margin-bottom:12px">已建立' + (existing ? '' : '預約') + '，' + md(ds) + ' ' + PERIODS[per].label + '時段已關閉。<br>請複製下面訊息，傳給客人：</div><div class="bq-msg" id="bq-msgtxt">' + esc(msg) + '</div>' +
+        '<div class="bq-sm" style="line-height:1.7;margin-bottom:12px">已建立' + (existing ? '' : '預約') + '，' + md(ds) + ' ' + PERIODS[per].label + (slotOk ? '時段已關閉。' : '時段<b style="color:#c0392b">沒有關成功</b>，請到預約月曆手動關閉。') + '<br>請複製下面訊息，傳給客人：</div><div class="bq-msg" id="bq-msgtxt">' + esc(msg) + '</div>' +
         '<div class="bq-btns"><button class="p" onclick="BQ.copy()">📋 複製訊息</button><a class="s" style="display:flex;align-items:center;justify-content:center;border:1px solid #bdc3c7;border-radius:10px;text-decoration:none;color:#34495e;font-weight:700;font-size:14px" href="' + esc(smsHref(r.phone, msg)) + '">💬 傳簡訊</a></div>');
     } catch (e) {
       if (e && e.message === 'quota') { /* 已提示 */ }
