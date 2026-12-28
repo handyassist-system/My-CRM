@@ -1957,6 +1957,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
                 if (!res.committed) { this._onSyncConflict(true); return; }
                 this._rev = newRev;
                 await db.ref(FB_KEY).update(updateData);
+                try { if (window.BQ && BQ.slotSync) BQ.slotSync(); } catch (e) {}   // 1009-119：預約有變動就同步預約頁時段
             }
 
             // 別台已更新：彈出一個訊息，按確定就重新載入最新資料
@@ -2235,7 +2236,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-118';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-119';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -7714,32 +7715,54 @@ upgradeSheet.init({
     if (isNaN(h)) return null;
     var x = h * 60 + m; return x < 720 ? 'am' : (x < 1110 ? 'pm' : 'eve');
   }
-  async function reconcileTaken() {
+  /* 1009-119：雙向對帳。CRM 裡有效的預約（含手動新增、改期）會關閉預約頁時段；取消、刪除、改走的會放開。 */
+  async function reconcileTaken(force) {
+    if (!adminOn()) return true;
+    if (typeof PREVIEW !== 'undefined' && PREVIEW) return true;
+    if (!force && (!S.loaded || S.recBusy || S.working)) return true;
+    if (!force && Date.now() - (S.recAt || 0) < 60000) return true;
+    if (typeof FB_KEY === 'undefined' || !FB_KEY) return true;
+    S.recBusy = true; S.recAt = Date.now();
     try {
-      if (!adminOn() || !S.loaded || S.recBusy) return;
-      if (Date.now() - (S.recAt || 0) < 60000) return;
-      var tk = S.taken || {}, today = twToday();
-      var keys = Object.keys(tk).filter(function (k) { return tk[k] && k.slice(0, 10) >= today; });
-      if (!keys.length) return;
-      if (typeof FB_KEY === 'undefined' || !FB_KEY) return;
-      S.recBusy = true; S.recAt = Date.now();
-      var snap = await rdb(FB_KEY + '/bookings').once('value'), v = snap.val();
+      var today = twToday();
+      // 先讀時段、再讀預約：順序不能對調，否則會誤放剛確認的時段
+      var tk = (await rdb(PUB + '/taken').once('value')).val() || {};
+      var v = (await rdb(FB_KEY + '/bookings').once('value')).val();
       if (v == null) v = [];
-      if (typeof v !== 'object') return;
+      if (typeof v !== 'object') return true;
       var list = Array.isArray(v) ? v : Object.keys(v).map(function (k) { return v[k]; });
-      var busy = {};
+      var busy = {}, need = {};
       list.forEach(function (b) {
         if (!b || b.status === '已取消' || !b.bookingDate) return;
-        var p = perOfTime(b.bookingTime); if (p) busy[b.bookingDate + '_' + p] = 1;
+        var p = perOfTime(b.bookingTime); if (!p) return;
+        var key = b.bookingDate + '_' + p; busy[key] = 1;
+        var c = null; try { c = store.bookingClient(b); } catch (e) {}
+        if (c && b.bookingDate >= today && validYmd(b.bookingDate)) need[key] = 1;   // 客戶已刪除的舊預約不拿來關時段
       });
-      var up = {}, n = 0;
-      keys.forEach(function (k) { if (!busy[k]) { up[k] = null; n++; } });
-      if (!n) return;
-      await rdb(PUB + '/taken').update(up);
-      Object.keys(up).forEach(function (k) { delete S.taken[k]; });
-      if (S.pageOn) { try { renderList(); } catch (e) {} }
-    } catch (e) { /* 對帳失敗就維持原狀，不打擾 */ }
+      var up = {};
+      Object.keys(tk).forEach(function (k) { if (tk[k] && k.slice(0, 10) >= today && !busy[k]) up[k] = null; });
+      Object.keys(need).forEach(function (k) { if (!tk[k]) up[k] = true; });
+      if (Object.keys(up).length) await rdb(PUB + '/taken').update(up);
+      Object.keys(up).forEach(function (k) { if (up[k]) tk[k] = true; else delete tk[k]; });
+      S.taken = tk;
+      if (S.pageOn && Object.keys(up).length) { try { renderList(); } catch (e) {} }
+      return true;
+    } catch (e) { return false; /* 對帳失敗就維持原狀 */ }
     finally { S.recBusy = false; }
+  }
+  /* 每次 CRM 存到雲端後呼叫；只有預約的日期、時間、狀態真的變了才對帳 */
+  function slotSig() {
+    return (store.data.bookings || []).map(function (b) { return b ? [b.id, b.bookingDate, b.bookingTime, b.status === '已取消' ? 0 : 1].join(',') : ''; }).join('|');
+  }
+  function slotSync() {
+    if (!adminOn()) return;
+    clearTimeout(S.syncT);
+    S.syncT = setTimeout(async function () {
+      if (S.working || S.recBusy) return slotSync();
+      var sig = slotSig(); if (sig === S.syncSig) return;
+      if (await reconcileTaken(true)) S.syncSig = sig;
+      else toast('預約已存好，但預約頁的時段沒有更新成功，請確認網路，稍後會自動再試', 4500);
+    }, 500);
   }
   /* ---------- 讀取 ---------- */
   function load() {
@@ -8403,7 +8426,7 @@ upgradeSheet.init({
     open: function () { S.freeze = null; ensurePage(); S.pageOn = true; $('bq-page').classList.add('on'); renderList(); load(); },
     close: function () { S.pageOn = false; var p = $('bq-page'); if (p) p.classList.remove('on'); BQ.closeSheet(); renderEntry(); },
     closeSheet: function () { var o = $('bq-ov'); if (o) o.classList.remove('on'); },
-    refresh: load, reconcile: reconcileTaken, confirm: openConfirm, setMode: setMode, doConfirm: doConfirm, decline: openDecline, markDeclined: markDeclined, delDec: delDec, line: setLine,
+    refresh: load, reconcile: reconcileTaken, slotSync: slotSync, confirm: openConfirm, setMode: setMode, doConfirm: doConfirm, decline: openDecline, markDeclined: markDeclined, delDec: delDec, line: setLine,
     copy: function () { copyText($('bq-msgtxt').textContent).then(function (ok) { toast(ok ? '已複製' : '複製失敗，請長按文字手動複製', 2500); }); },
     afterDone: afterDone, markPaid: markPaid, doneClose: doneClose, copyTmr: copyTmr, perkLine: perkLine, openSettings: openSettings, savePrice: savePrice, calNav: calNav, pickDay: pickDay, pickTg: pickTg, saveDay: saveDay, toggle: toggle, addClosed: addClosed, delClosed: delClosed, importHol: importHol,
     _S: S, _analyze: analyze, _calc: calc, _parseHol: parseHol, _warn: warnings
