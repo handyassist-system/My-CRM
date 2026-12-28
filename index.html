@@ -2235,7 +2235,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-117';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-118';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -7995,6 +7995,10 @@ upgradeSheet.init({
     L.push('如需調整，請隨時告訴我們，謝謝您。');
     return L.join('\n');
   }
+  async function bookingInCloud(no) {
+    var v = (await rdb(FB_KEY + '/bookings').once('value')).val() || {};
+    return Object.keys(v).some(function (k) { return v[k] && v[k].requestNo === no; });
+  }
   async function doConfirm() {
     var r = effReq(find(S.cur && S.cur.no)); if (!r || S.working) return;
     var addrEl = $('bq-addr'); if (addrEl && addrEl.value.trim()) r = Object.assign({}, r, { address: addrEl.value.trim() });
@@ -8038,7 +8042,14 @@ upgradeSheet.init({
         store.save();
         try { await store._saveChain; } catch (e) {}
         if (store._syncConflict || store._lastSaveWarn !== warnBefore) throw new Error('save');
+      } else {
+        /* 1009-118：上次按確認時可能只存在這支手機、沒存到雲端，重按時要再存一次 */
+        store.save();
+        try { await store._saveChain; } catch (e) {}
+        if (store._syncConflict) throw new Error('save');
       }
+      /* 1009-118：雲端真的查得到這筆預約，才可以刪除申請；查不到就保留申請 */
+      if (!(await bookingInCloud(r.no))) throw new Error('save');
       if (per) { await rdb(PUB + '/taken/' + ds + '_' + per).set(true); S.taken[ds + '_' + per] = true; }
       S.ver = (S.ver || 0) + 1;
       await rdb(REQ + '/' + r.no).remove();
