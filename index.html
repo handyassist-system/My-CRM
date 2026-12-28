@@ -2236,7 +2236,7 @@ body:has(#step1.tab-pane.active) .content{ padding-bottom:20px !important; }
         function isCrmAdminEmail(e){ return String(e||'').toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
         // 只用於「這個信箱用過試用沒」的比對，不可當資料路徑
         function crmTrialEmailKey(e){ return normEmail(e).replace(/[.#$\[\]]/g,'_'); }
-        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-119';
+        const CRM_APP_VER = 'v1.0', CRM_BUILD_ID = '1009-120';
         const CRM_EMAIL_FOR_SIGNIN = 'crmEmailForSignIn';
         const LINE_SUPPORT_URL = 'https://line.me/R/ti/p/@373pfdee';
         var crmUserEmail = null;
@@ -4631,13 +4631,19 @@ document.addEventListener("visibilitychange", async function(){
             }
 
             // 撞期提醒：同一天、同一位執行人員、時段重疊就先問一聲（不擋，可照排）
-            const conflict = findBookingConflict({
+            let conflict = findBookingConflict({
                 bookingId: bookingId || null,
                 date: document.getElementById('booking-date').value,
                 time: document.getElementById('booking-time').value,
                 hours: serviceHours,
                 staffName: (document.getElementById('booking-staff').value || '').trim()
             });
+            // 1009-120：選到沒開放、已設休息、或已有別筆預約的時段，提醒一聲（不擋，可照排）
+            if (!conflict) {
+                try {
+                    if (window.BQ && BQ.manualNote) conflict = BQ.manualNote(document.getElementById('booking-date').value, document.getElementById('booking-time').value, bookingId || null);
+                } catch (e) {}
+            }
             if (conflict && !document.getElementById('booking-modal').dataset.conflictOk) {
                 confirmDialog({ message: conflict, okText: '仍要排定', accent: '#4A7A9B' })
                     .then(function (ok) {
@@ -7750,6 +7756,20 @@ upgradeSheet.init({
     } catch (e) { return false; /* 對帳失敗就維持原狀 */ }
     finally { S.recBusy = false; }
   }
+  /* 1009-120：手動新增、改期時的提醒文字；沒有要提醒的就回傳空字串 */
+  function manualNote(ds, t, bookingId) {
+    if (!adminOn() || !S.loaded || !validYmd(ds) || ds < twToday()) return '';
+    var per = perOfTime(t); if (!per) return '';
+    var list = store.data.bookings || [], c = S.config || {};
+    var me = bookingId ? list.filter(function (b) { return b && b.id === bookingId; })[0] : null;
+    if (me && me.bookingDate === ds && me.bookingTime === t) return '';   // 沒改日期時間就不提醒
+    var when = md(ds) + PERIODS[per].label, why = [];
+    var others = list.filter(function (b) { return b && b.id !== bookingId && b.bookingDate === ds && b.status !== '已取消' && perOfTime(b.bookingTime) === per && store.bookingClient(b); });
+    if (others.length) why.push('這個時段已有預約：' + others.map(function (b) { return b.bookingTime + ' ' + (store.bookingClient(b).clientName || ''); }).join('、'));
+    if (c.closed && c.closed[ds] && c.closed[ds][per]) why.push('你在預約月曆把這個時段設為不開放');
+    else if (periodsFor(ds, c).indexOf(per) < 0) why.push('你平常沒有開放這個時段');
+    return why.length ? '⚠️ 請確認時段\n\n' + when + '\n' + why.join('\n') + '\n\n仍要排定嗎？' : '';
+  }
   /* 每次 CRM 存到雲端後呼叫；只有預約的日期、時間、狀態真的變了才對帳 */
   function slotSig() {
     return (store.data.bookings || []).map(function (b) { return b ? [b.id, b.bookingDate, b.bookingTime, b.status === '已取消' ? 0 : 1].join(',') : ''; }).join('|');
@@ -8426,7 +8446,7 @@ upgradeSheet.init({
     open: function () { S.freeze = null; ensurePage(); S.pageOn = true; $('bq-page').classList.add('on'); renderList(); load(); },
     close: function () { S.pageOn = false; var p = $('bq-page'); if (p) p.classList.remove('on'); BQ.closeSheet(); renderEntry(); },
     closeSheet: function () { var o = $('bq-ov'); if (o) o.classList.remove('on'); },
-    refresh: load, reconcile: reconcileTaken, slotSync: slotSync, confirm: openConfirm, setMode: setMode, doConfirm: doConfirm, decline: openDecline, markDeclined: markDeclined, delDec: delDec, line: setLine,
+    refresh: load, reconcile: reconcileTaken, slotSync: slotSync, manualNote: manualNote, confirm: openConfirm, setMode: setMode, doConfirm: doConfirm, decline: openDecline, markDeclined: markDeclined, delDec: delDec, line: setLine,
     copy: function () { copyText($('bq-msgtxt').textContent).then(function (ok) { toast(ok ? '已複製' : '複製失敗，請長按文字手動複製', 2500); }); },
     afterDone: afterDone, markPaid: markPaid, doneClose: doneClose, copyTmr: copyTmr, perkLine: perkLine, openSettings: openSettings, savePrice: savePrice, calNav: calNav, pickDay: pickDay, pickTg: pickTg, saveDay: saveDay, toggle: toggle, addClosed: addClosed, delClosed: delClosed, importHol: importHol,
     _S: S, _analyze: analyze, _calc: calc, _parseHol: parseHol, _warn: warnings
